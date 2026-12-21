@@ -1,0 +1,6 @@
+{
+  "name": "Sainik Canteen Kanhan",
+  "description": "Sainik Canteen Kanhan (सैनिक कॅन्टीन कन्हान) — All daily needs, kitchen staples, cooking oils, and household essentials at 5% to 50% off MRP at Santaji Chauk, Kanhan.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
