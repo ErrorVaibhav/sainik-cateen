@@ -1,15 +1,22 @@
 @import "tailwindcss";
 
 @theme {
-  /* Color Palette — Sainik Canteen Material 3 Tokens */
+  /* Color Palette — Sainik Canteen Brand + Indian Army Accent Tokens */
   --color-primary: #840912;
   --color-on-primary: #ffffff;
   --color-primary-container: #a62626;
   --color-on-primary-container: #ffbeb8;
-  --color-secondary: #276a4b;
+  --color-secondary: #1e6b45;
   --color-on-secondary: #ffffff;
-  --color-secondary-container: #acf2ca;
-  --color-on-secondary-container: #2d7051;
+  --color-secondary-container: #dcf3e6;
+  --color-on-secondary-container: #145334;
+  --color-kesar: #d96b14;
+  --color-kesar-soft: #fff2e4;
+  --color-kesar-border: #f3cfa6;
+  --color-kesar-ink: #8f3f00;
+  --color-emerald-army: #146b3a;
+  --color-emerald-soft: #e6f4ec;
+  --color-emerald-border: #b3dec4;
   --color-tertiary: #00465b;
   --color-on-tertiary: #ffffff;
   --color-tertiary-container: #005f7a;
@@ -18,23 +25,23 @@
   --color-on-error: #ffffff;
   --color-error-container: #ffdad6;
   --color-on-error-container: #93000a;
-  --color-background: #fff8f7;
-  --color-on-background: #251817;
-  --color-surface: #fff8f7;
-  --color-surface-dim: #edd4d2;
-  --color-surface-bright: #fff8f7;
+  --color-background: #fcfaf7;
+  --color-on-background: #221b18;
+  --color-surface: #fcfaf7;
+  --color-surface-dim: #e7e1dc;
+  --color-surface-bright: #ffffff;
   --color-surface-container-lowest: #ffffff;
-  --color-surface-container-low: #fff0ef;
-  --color-surface-container: #ffe9e7;
-  --color-surface-container-high: #fce2e0;
-  --color-surface-container-highest: #f6ddda;
-  --color-on-surface: #251817;
-  --color-surface-variant: #fedad7;
-  --color-on-surface-variant: #59413f;
-  --color-outline: #8d706e;
-  --color-outline-variant: #e1bfbb;
-  --color-inverse-surface: #3c2d2b;
-  --color-inverse-on-surface: #ffedeb;
+  --color-surface-container-low: #f7f4f0;
+  --color-surface-container: #f1ede7;
+  --color-surface-container-high: #ebe5dd;
+  --color-surface-container-highest: #e3dcd3;
+  --color-on-surface: #221b18;
+  --color-surface-variant: #f6ebe2;
+  --color-on-surface-variant: #52453f;
+  --color-outline: #85766f;
+  --color-outline-variant: #dfd6cf;
+  --color-inverse-surface: #2f2a27;
+  --color-inverse-on-surface: #fff7f2;
   --color-inverse-primary: #ffb3ad;
 
   /* Typography */
@@ -125,7 +132,7 @@
 
   /* Transitions */
   --ease-state-change: ease-out;
-  --ease-surface-enter: cubic-bezier(0.2, 0, 0, 1);
+  --ease-surface-enter: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-surface-exit: cubic-bezier(0.3, 0, 1, 1);
 }
 
@@ -133,9 +140,80 @@ html {
   scroll-behavior: smooth;
 }
 
+/* Soft Indian Army-inspired Kesar -> White -> Emerald Gradient Wash */
+.army-tricolor-bg {
+  background-color: #fbfcfa;
+  background-image:
+    radial-gradient(ellipse 75% 48% at 10% 0%, rgba(244, 123, 32, 0.16) 0%, rgba(255, 232, 204, 0.12) 45%, transparent 78%),
+    radial-gradient(ellipse 68% 45% at 92% 18%, rgba(20, 107, 58, 0.11) 0%, transparent 72%),
+    radial-gradient(ellipse 75% 50% at 88% 88%, rgba(19, 136, 8, 0.16) 0%, rgba(214, 240, 224, 0.14) 48%, transparent 80%),
+    radial-gradient(ellipse 60% 42% at 6% 78%, rgba(244, 123, 32, 0.08) 0%, transparent 70%),
+    linear-gradient(155deg, #fff3e6 0%, #ffffff 42%, #f4faf6 72%, #e4f3ea 100%);
+  background-attachment: fixed;
+}
+
+/* Hairline Tricolor Accent Rule */
+.tricolor-hairline {
+  background: linear-gradient(
+    90deg,
+    #f47b20 0%,
+    #f6a45b 24%,
+    #ffffff 48%,
+    #ffffff 52%,
+    #3d9e66 76%,
+    #13733b 100%
+  );
+}
+
+/* Above-the-fold gentle text fade-up animation */
+@keyframes fadeUpIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.animate-fade-up {
+  opacity: 0;
+  animation: fadeUpIn 650ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  will-change: transform, opacity;
+}
+
+/* Scroll-triggered reveal transitions */
+.reveal-item {
+  opacity: 0;
+  transform: translate3d(0, 22px, 0);
+  transition:
+    opacity 680ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 680ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform, opacity;
+}
+
+.reveal-item.is-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+@media (max-width: 768px) {
+  .army-tricolor-bg {
+    background-attachment: scroll;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+  .animate-fade-up,
+  .reveal-item {
+    opacity: 1 !important;
+    transform: none !important;
+    animation: none !important;
+    transition: none !important;
   }
   *,
   *::before,

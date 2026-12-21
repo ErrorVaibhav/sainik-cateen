@@ -5,6 +5,7 @@ import { CategoriesSection } from './components/CategoriesSection';
 import { LocationSection } from './components/LocationSection';
 import { Footer } from './components/Footer';
 import { PhotoLightbox } from './components/PhotoLightbox';
+import { ScrollProgressBar } from './components/ScrollProgressBar';
 
 export default function App() {
   const [heroIndex, setHeroIndex] = useState(0);
@@ -17,7 +18,8 @@ export default function App() {
   };
 
   return (
-    <div id="top" className="min-h-screen flex flex-col bg-surface text-on-surface">
+    <div id="top" className="min-h-screen flex flex-col army-tricolor-bg text-on-surface">
+      <ScrollProgressBar />
       <Header />
 
       <main className="flex-1">

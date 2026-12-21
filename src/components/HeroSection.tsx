@@ -70,22 +70,25 @@ export function HeroSection({
 
   return (
     <section className="max-w-7xl mx-auto px-gutter-md sm:px-gutter-xl pt-5 sm:pt-10 pb-6 sm:pb-12">
-      <div className="rounded-xl bg-surface-container-lowest border border-outline-variant p-5 sm:p-8 lg:p-10 grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-8 items-center">
+      <div className="rounded-xl bg-surface-container-lowest/95 border border-outline-variant/80 shadow-[0_10px_36px_rgba(34,27,24,0.06)] p-5 sm:p-8 lg:p-10 grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-8 items-center">
         {/* Left Info Column */}
         <div className="lg:col-span-5 flex flex-col gap-4 sm:gap-5">
           {/* Badges Row */}
-          <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+          <div
+            className="animate-fade-up flex flex-wrap items-center gap-2 sm:gap-3"
+            style={{ animationDelay: '60ms' }}
+          >
             <span
               role="status"
-              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-secondary-container text-on-secondary-container font-label"
+              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-soft border border-emerald-border/70 text-on-secondary-container font-label"
             >
               <span className="w-2 h-2 rounded-full bg-secondary shrink-0" aria-hidden="true" />
               <span className="text-label-sm sm:hidden">Opens 10:00 AM</span>
               <span className="text-label-sm hidden sm:inline">{STORE_INFO.hoursShort}</span>
             </span>
-            <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-surface-container text-on-surface font-label">
+            <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-kesar-soft border border-kesar-border/70 text-kesar-ink font-label">
               <Star
-                className="w-3.5 h-3.5 text-primary fill-primary shrink-0"
+                className="w-3.5 h-3.5 text-kesar fill-kesar shrink-0"
                 aria-hidden="true"
               />
               <span className="text-label-sm tabular-nums sm:hidden">{STORE_INFO.rating}</span>
@@ -96,7 +99,10 @@ export function HeroSection({
           </div>
 
           {/* Headline */}
-          <h1 className="font-display text-display-lg-mobile sm:text-display-lg text-on-surface text-balance">
+          <h1
+            className="animate-fade-up font-display text-display-lg-mobile sm:text-display-lg text-on-surface text-balance"
+            style={{ animationDelay: '150ms' }}
+          >
             <span className="sm:hidden">
               Daily needs at <span className="text-primary">5% to 50% off</span> MRP.
             </span>
@@ -106,7 +112,10 @@ export function HeroSection({
           </h1>
 
           {/* Subtitle */}
-          <p className="font-body text-body-md sm:text-body-lg text-on-surface-variant max-w-prose text-pretty">
+          <p
+            className="animate-fade-up font-body text-body-md sm:text-body-lg text-on-surface-variant max-w-prose text-pretty"
+            style={{ animationDelay: '240ms' }}
+          >
             <span className="sm:hidden">
               Santaji Chauk, Kanhan — groceries, cooking oils, and household essentials below MRP
               every day.
@@ -119,33 +128,39 @@ export function HeroSection({
           </p>
 
           {/* Desktop Action Buttons */}
-          <div className="hidden sm:flex flex-wrap items-center gap-3 pt-1">
+          <div
+            className="animate-fade-up hidden sm:flex flex-wrap items-center gap-3 pt-1"
+            style={{ animationDelay: '330ms' }}
+          >
             <a
               href="#categories"
-              className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-md bg-primary text-on-primary font-label hover:bg-primary-container transition-colors duration-120 ease-out whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+              className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-md bg-primary text-on-primary font-label hover:bg-primary-container transition-colors duration-120 ease-out whitespace-nowrap shrink-0 shadow-[0_4px_14px_rgba(132,9,18,0.18)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
             >
               <span className="text-label-lg">Explore Daily Needs</span>
             </a>
             <a
               href="#location"
-              className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-md bg-surface-container-low text-on-surface border border-outline-variant font-label hover:bg-surface-container transition-colors duration-120 ease-out whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-md bg-emerald-soft text-on-surface border border-emerald-border font-label hover:bg-secondary-container transition-colors duration-120 ease-out whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary"
             >
-              <MapPin className="w-4 h-4 text-primary shrink-0" aria-hidden="true" />
+              <MapPin className="w-4 h-4 text-secondary shrink-0" aria-hidden="true" />
               <span className="text-label-lg">Google Maps &amp; Street View</span>
             </a>
           </div>
 
           {/* Desktop 3-Tile Summary */}
-          <div className="hidden sm:grid grid-cols-3 gap-3 pt-2">
-            <div className="rounded-md bg-surface-container-low border border-outline-variant p-3 text-center">
-              <p className="font-price text-price-lg text-primary tabular-nums">5–50%</p>
+          <div
+            className="animate-fade-up hidden sm:grid grid-cols-3 gap-3 pt-2"
+            style={{ animationDelay: '420ms' }}
+          >
+            <div className="rounded-md bg-kesar-soft/80 border border-kesar-border/80 p-3 text-center transition-transform duration-150 hover:-translate-y-0.5">
+              <p className="font-price text-price-lg text-kesar-ink tabular-nums">5–50%</p>
               <p className="font-label text-label-sm text-on-surface-variant">Off MRP</p>
             </div>
-            <div className="rounded-md bg-surface-container-low border border-outline-variant p-3 text-center">
+            <div className="rounded-md bg-emerald-soft/85 border border-emerald-border/80 p-3 text-center transition-transform duration-150 hover:-translate-y-0.5">
               <p className="font-price text-price-lg text-secondary tabular-nums">10 AM</p>
               <p className="font-label text-label-sm text-on-surface-variant">Opens Daily</p>
             </div>
-            <div className="rounded-md bg-surface-container-low border border-outline-variant p-3 text-center">
+            <div className="rounded-md bg-surface-container-low border border-outline-variant p-3 text-center transition-transform duration-150 hover:-translate-y-0.5">
               <p className="font-price text-price-lg text-on-surface tabular-nums">
                 {STORE_INFO.rating}★
               </p>
@@ -160,7 +175,8 @@ export function HeroSection({
           tabIndex={0}
           onKeyDown={handleKeyDown}
           aria-label="Store photo gallery slider"
-          className="lg:col-span-7 flex flex-col gap-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-xl"
+          className="animate-fade-up lg:col-span-7 flex flex-col gap-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-xl"
+          style={{ animationDelay: '210ms' }}
         >
           <div
             onTouchStart={handleTouchStart}
