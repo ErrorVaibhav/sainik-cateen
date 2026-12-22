@@ -1,6 +1,8 @@
 import { useState } from 'react';
+import { AmbientBackground } from './components/AmbientBackground';
 import { Header } from './components/Header';
 import { HeroSection } from './components/HeroSection';
+import { GallerySection } from './components/GallerySection';
 import { CategoriesSection } from './components/CategoriesSection';
 import { LocationSection } from './components/LocationSection';
 import { Footer } from './components/Footer';
@@ -18,21 +20,25 @@ export default function App() {
   };
 
   return (
-    <div id="top" className="min-h-screen flex flex-col army-tricolor-bg text-on-surface">
+    <div id="top" className="relative isolate min-h-screen flex flex-col text-on-surface">
+      <AmbientBackground />
       <ScrollProgressBar />
       <Header />
 
-      <main className="flex-1">
+      <main className="relative z-10 flex-1">
         <HeroSection
           currentIndex={heroIndex}
           onChangeIndex={setHeroIndex}
           onOpenLightbox={openLightbox}
         />
+        <GallerySection onSelectPhoto={openLightbox} />
         <CategoriesSection />
         <LocationSection onOpenStorefrontPhoto={() => openLightbox(1)} />
       </main>
 
-      <Footer />
+      <div className="relative z-10">
+        <Footer />
+      </div>
 
       <PhotoLightbox
         isOpen={lightboxOpen}

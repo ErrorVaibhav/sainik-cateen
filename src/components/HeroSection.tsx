@@ -1,15 +1,16 @@
 import { useState, useRef, type TouchEvent, type KeyboardEvent } from 'react';
 import {
-  Star,
-  MapPin,
   ChevronLeft,
   ChevronRight,
-  CornerUpRight,
+  ArrowDown,
   Phone,
   Maximize2,
+  MapPin,
 } from 'lucide-react';
 import { STORE_INFO, STORE_PHOTOS } from '../data/storeData';
 import { StoreImage } from './StoreImage';
+import { SpotlightCard } from './SpotlightCard';
+import { ScrollReveal } from './ScrollReveal';
 
 interface HeroSectionProps {
   currentIndex: number;
@@ -44,11 +45,8 @@ export function HeroSection({
     if (touchStartX === null) return;
     const delta = e.changedTouches[0].clientX - touchStartX;
     if (Math.abs(delta) > 40) {
-      if (delta > 0) {
-        handlePrev();
-      } else {
-        handleNext();
-      }
+      if (delta > 0) handlePrev();
+      else handleNext();
     }
     setTouchStartX(null);
   };
@@ -69,200 +67,170 @@ export function HeroSection({
   };
 
   return (
-    <section className="max-w-7xl mx-auto px-gutter-md sm:px-gutter-xl pt-5 sm:pt-10 pb-6 sm:pb-12">
-      <div className="rounded-xl bg-surface-container-lowest/95 border border-outline-variant/80 shadow-[0_10px_36px_rgba(34,27,24,0.06)] p-5 sm:p-8 lg:p-10 grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-8 items-center">
-        {/* Left Info Column */}
-        <div className="lg:col-span-5 flex flex-col gap-4 sm:gap-5">
-          {/* Badges Row */}
+    <section className="max-w-7xl mx-auto px-5 sm:px-8 pt-10 sm:pt-16 pb-10 sm:pb-16">
+      {/* Main Open Editorial Split */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-stretch">
+        {/* Left Editorial Headline & CTAs */}
+        <div className="lg:col-span-6 flex flex-col justify-center gap-6 sm:gap-7">
+          {/* Quiet unboxed metadata line */}
           <div
-            className="animate-fade-up flex flex-wrap items-center gap-2 sm:gap-3"
-            style={{ animationDelay: '60ms' }}
+            className="animate-fade-up flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs sm:text-sm font-medium text-on-surface-variant"
+            style={{ animationDelay: '40ms' }}
           >
-            <span
-              role="status"
-              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-soft border border-emerald-border/70 text-on-secondary-container font-label"
-            >
-              <span className="w-2 h-2 rounded-full bg-secondary shrink-0" aria-hidden="true" />
-              <span className="text-label-sm sm:hidden">Opens 10:00 AM</span>
-              <span className="text-label-sm hidden sm:inline">{STORE_INFO.hoursShort}</span>
-            </span>
-            <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-kesar-soft border border-kesar-border/70 text-kesar-ink font-label">
-              <Star
-                className="w-3.5 h-3.5 text-kesar fill-kesar shrink-0"
-                aria-hidden="true"
-              />
-              <span className="text-label-sm tabular-nums sm:hidden">{STORE_INFO.rating}</span>
-              <span className="text-label-sm tabular-nums hidden sm:inline">
-                {STORE_INFO.rating} Google Rating
-              </span>
+            <span className="text-kesar-ink">{STORE_INFO.shortLocation}</span>
+            <span aria-hidden="true" className="text-border-strong">·</span>
+            <span className="text-secondary">{STORE_INFO.hoursShort}</span>
+            <span aria-hidden="true" className="text-border-strong">·</span>
+            <span className="font-mono tabular-nums text-white/90">
+              {STORE_INFO.rating} Google Rating
             </span>
           </div>
 
-          {/* Headline */}
+          {/* Display Headline */}
           <h1
-            className="animate-fade-up font-display text-display-lg-mobile sm:text-display-lg text-on-surface text-balance"
-            style={{ animationDelay: '150ms' }}
+            className="animate-fade-up font-display font-extrabold text-[clamp(2.35rem,5.2vw,4.25rem)] leading-[1.06] tracking-[-0.03em] text-white text-balance"
+            style={{ animationDelay: '130ms' }}
           >
-            <span className="sm:hidden">
-              Daily needs at <span className="text-primary">5% to 50% off</span> MRP.
-            </span>
-            <span className="hidden sm:inline">
-              All daily needs at <span className="text-primary">5% to 50% off</span> MRP.
-            </span>
+            Everyday essentials,{' '}
+            <span className="relative inline-block">
+              <span className="bg-gradient-to-r from-[#ff9e44] via-[#ffe0b5] to-[#34d399] bg-clip-text text-transparent">
+                5% to 50%
+              </span>
+              <span
+                aria-hidden="true"
+                className="block h-[3px] w-full rounded-full mt-1 tricolor-hairline opacity-95"
+              />
+            </span>{' '}
+            below MRP.
           </h1>
 
-          {/* Subtitle */}
+          {/* Lead Copy */}
           <p
-            className="animate-fade-up font-body text-body-md sm:text-body-lg text-on-surface-variant max-w-prose text-pretty"
-            style={{ animationDelay: '240ms' }}
+            className="animate-fade-up text-base sm:text-lg leading-relaxed text-on-surface-variant max-w-xl text-pretty"
+            style={{ animationDelay: '220ms' }}
           >
-            <span className="sm:hidden">
-              Santaji Chauk, Kanhan — groceries, cooking oils, and household essentials below MRP
-              every day.
-            </span>
-            <span className="hidden sm:inline">
-              Welcome to {STORE_INFO.fullName} ({STORE_INFO.marathiName}) at our new Santaji Chauk
-              location. Shop kitchen staples, cooking oils, household cleaners, and everyday
-              essentials below printed MRP.
-            </span>
+            Welcome to {STORE_INFO.fullName} ({STORE_INFO.marathiName}). Shop fresh kitchen
+            staples, cooking oils, home cleaners, and monthly family rations below printed MRP at
+            Santaji Chauk.
           </p>
 
-          {/* Desktop Action Buttons */}
+          {/* Action Controls */}
           <div
-            className="animate-fade-up hidden sm:flex flex-wrap items-center gap-3 pt-1"
-            style={{ animationDelay: '330ms' }}
+            className="animate-fade-up flex flex-wrap items-center gap-3 pt-1"
+            style={{ animationDelay: '310ms' }}
           >
             <a
               href="#categories"
-              className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-md bg-primary text-on-primary font-label hover:bg-primary-container transition-colors duration-120 ease-out whitespace-nowrap shrink-0 shadow-[0_4px_14px_rgba(132,9,18,0.18)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+              className="group inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-primary text-white text-sm font-semibold hover:bg-primary-container transition-all duration-200 shadow-[0_8px_28px_rgba(190,28,40,0.45)] hover:-translate-y-0.5 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-kesar focus-visible:ring-offset-2 focus-visible:ring-offset-[#090d0b]"
             >
-              <span className="text-label-lg">Explore Daily Needs</span>
+              <span>Explore Daily Needs</span>
+              <ArrowDown
+                className="w-4 h-4 transition-transform duration-200 group-hover:translate-y-0.5"
+                aria-hidden="true"
+              />
             </a>
             <a
-              href="#location"
-              className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-md bg-emerald-soft text-on-surface border border-emerald-border font-label hover:bg-secondary-container transition-colors duration-120 ease-out whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary"
+              href={STORE_INFO.phoneHref}
+              className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-emerald-soft backdrop-blur-md border border-emerald-border text-secondary text-sm font-semibold hover:bg-[#34d399]/20 transition-all duration-200 hover:-translate-y-0.5 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary"
             >
-              <MapPin className="w-4 h-4 text-secondary shrink-0" aria-hidden="true" />
-              <span className="text-label-lg">Google Maps &amp; Street View</span>
+              <Phone className="w-4 h-4 shrink-0" aria-hidden="true" />
+              <span className="font-mono tabular-nums">{STORE_INFO.phoneDisplay}</span>
             </a>
-          </div>
-
-          {/* Desktop 3-Tile Summary */}
-          <div
-            className="animate-fade-up hidden sm:grid grid-cols-3 gap-3 pt-2"
-            style={{ animationDelay: '420ms' }}
-          >
-            <div className="rounded-md bg-kesar-soft/80 border border-kesar-border/80 p-3 text-center transition-transform duration-150 hover:-translate-y-0.5">
-              <p className="font-price text-price-lg text-kesar-ink tabular-nums">5–50%</p>
-              <p className="font-label text-label-sm text-on-surface-variant">Off MRP</p>
-            </div>
-            <div className="rounded-md bg-emerald-soft/85 border border-emerald-border/80 p-3 text-center transition-transform duration-150 hover:-translate-y-0.5">
-              <p className="font-price text-price-lg text-secondary tabular-nums">10 AM</p>
-              <p className="font-label text-label-sm text-on-surface-variant">Opens Daily</p>
-            </div>
-            <div className="rounded-md bg-surface-container-low border border-outline-variant p-3 text-center transition-transform duration-150 hover:-translate-y-0.5">
-              <p className="font-price text-price-lg text-on-surface tabular-nums">
-                {STORE_INFO.rating}★
-              </p>
-              <p className="font-label text-label-sm text-on-surface-variant">Google Maps</p>
-            </div>
           </div>
         </div>
 
-        {/* Right Interactive 6-Photo Store Slider */}
+        {/* Right Modern Interactive Photo Frame */}
         <div
           ref={sliderRef}
           tabIndex={0}
           onKeyDown={handleKeyDown}
-          aria-label="Store photo gallery slider"
-          className="animate-fade-up lg:col-span-7 flex flex-col gap-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-xl"
-          style={{ animationDelay: '210ms' }}
+          aria-label="Featured storefront photo viewer"
+          className="animate-fade-up lg:col-span-6 flex flex-col gap-3.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-kesar rounded-3xl"
+          style={{ animationDelay: '180ms' }}
         >
-          <div
-            onTouchStart={handleTouchStart}
-            onTouchEnd={handleTouchEnd}
-            className="relative rounded-lg sm:rounded-xl overflow-hidden border border-outline-variant bg-surface-container-low select-none"
-          >
-            <button
-              type="button"
-              onClick={() => onOpenLightbox(currentIndex)}
-              aria-label={`View full size: ${activePhoto.caption}`}
-              className="block w-full text-left group cursor-zoom-in focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary"
+          <SpotlightCard className="flex-1 rounded-3xl bg-[#101613]/80 backdrop-blur-md border border-white/12 shadow-[0_24px_60px_rgba(0,0,0,0.48)]">
+            <div
+              onTouchStart={handleTouchStart}
+              onTouchEnd={handleTouchEnd}
+              className="relative h-72 sm:h-[420px] lg:h-full min-h-[340px] w-full overflow-hidden rounded-3xl select-none group"
             >
-              <StoreImage
-                src={activePhoto.src}
-                alt={activePhoto.alt}
-                fallbackLabel={activePhoto.caption}
-                className="w-full h-52 sm:h-96 object-cover transition-opacity duration-200"
-              />
-              <span className="hidden sm:inline-flex items-center gap-1.5 absolute top-3 right-3 px-2.5 py-1 rounded-full bg-inverse-surface/90 text-inverse-on-surface font-label text-label-sm opacity-0 group-hover:opacity-100 transition-opacity duration-150">
-                <Maximize2 className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>View photo</span>
-              </span>
-            </button>
-
-            {/* Counter Pill */}
-            <div className="absolute top-2.5 left-2.5 sm:top-3 sm:left-3 px-2.5 sm:px-3 py-0.5 sm:py-1 rounded-full bg-inverse-surface text-inverse-on-surface font-price text-label-sm tabular-nums pointer-events-none">
-              {currentIndex + 1} / {total}
-            </div>
-
-            {/* Prev / Next Controls */}
-            <button
-              type="button"
-              onClick={handlePrev}
-              aria-label="Previous store photo"
-              className="absolute left-2 sm:left-3 top-1/2 -translate-y-1/2 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-surface-container-lowest border border-outline-variant text-on-surface flex items-center justify-center hover:bg-surface-container active:scale-95 transition-all duration-120 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-            >
-              <ChevronLeft className="w-5 h-5" aria-hidden="true" />
-            </button>
-            <button
-              type="button"
-              onClick={handleNext}
-              aria-label="Next store photo"
-              className="absolute right-2 sm:right-3 top-1/2 -translate-y-1/2 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-surface-container-lowest border border-outline-variant text-on-surface flex items-center justify-center hover:bg-surface-container active:scale-95 transition-all duration-120 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-            >
-              <ChevronRight className="w-5 h-5" aria-hidden="true" />
-            </button>
-
-            {/* Caption Bar */}
-            <div className="px-3 sm:px-4 py-2 sm:py-2.5 bg-surface-container-low border-t border-outline-variant flex items-center justify-between gap-2">
-              <span className="font-label text-label-sm text-on-surface truncate">
-                {activePhoto.caption}
-              </span>
-              <span className="font-label text-label-sm text-on-surface-variant hidden sm:inline whitespace-nowrap shrink-0">
-                {activePhoto.tag}
-              </span>
-            </div>
-          </div>
-
-          {/* Mobile Dot Indicators */}
-          <div
-            className="flex sm:hidden items-center justify-center gap-1.5"
-            role="group"
-            aria-label="Slide indicators"
-          >
-            {STORE_PHOTOS.map((photo, index) => {
-              const isActive = index === currentIndex;
-              return (
-                <button
-                  key={photo.id}
-                  type="button"
-                  onClick={() => onChangeIndex(index)}
-                  aria-label={`Photo ${index + 1}`}
-                  aria-current={isActive ? 'true' : undefined}
-                  className={`h-2 rounded-full transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
-                    isActive ? 'w-6 bg-primary' : 'w-2 bg-outline-variant hover:bg-outline'
-                  }`}
+              <button
+                type="button"
+                onClick={() => onOpenLightbox(currentIndex)}
+                aria-label={`Expand photo: ${activePhoto.caption}`}
+                className="block w-full h-full cursor-zoom-in focus-visible:outline-none"
+              >
+                <StoreImage
+                  src={activePhoto.src}
+                  alt={activePhoto.alt}
+                  fallbackLabel={activePhoto.caption}
+                  className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
                 />
-              );
-            })}
-          </div>
+              </button>
 
-          {/* Desktop 6-Thumbnail Strip */}
+              {/* Soft readability scrim at bottom */}
+              <div
+                aria-hidden="true"
+                className="absolute inset-x-0 bottom-0 h-36 bg-gradient-to-t from-black/85 via-black/40 to-transparent pointer-events-none"
+              />
+
+              {/* Top controls */}
+              <div className="absolute top-4 inset-x-4 flex items-center justify-between pointer-events-none">
+                <span className="px-3 py-1 rounded-full bg-black/60 backdrop-blur-md border border-white/15 text-white font-mono text-xs tabular-nums">
+                  {String(currentIndex + 1).padStart(2, '0')} / {String(total).padStart(2, '0')}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => onOpenLightbox(currentIndex)}
+                  aria-label="Open fullscreen photo"
+                  className="pointer-events-auto w-9 h-9 rounded-full bg-black/55 backdrop-blur-md border border-white/20 text-white flex items-center justify-center hover:bg-black/80 transition-all duration-150 hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-kesar"
+                >
+                  <Maximize2 className="w-4 h-4" aria-hidden="true" />
+                </button>
+              </div>
+
+              {/* Prev / Next arrows */}
+              <button
+                type="button"
+                onClick={handlePrev}
+                aria-label="Previous store photo"
+                className="absolute left-3.5 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-black/55 backdrop-blur-md border border-white/20 text-white flex items-center justify-center hover:bg-black/80 hover:scale-105 active:scale-95 transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-kesar"
+              >
+                <ChevronLeft className="w-5 h-5" aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                onClick={handleNext}
+                aria-label="Next store photo"
+                className="absolute right-3.5 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-black/55 backdrop-blur-md border border-white/20 text-white flex items-center justify-center hover:bg-black/80 hover:scale-105 active:scale-95 transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-kesar"
+              >
+                <ChevronRight className="w-5 h-5" aria-hidden="true" />
+              </button>
+
+              {/* Bottom caption overlay */}
+              <div className="absolute bottom-4 inset-x-5 flex items-end justify-between gap-4 pointer-events-none">
+                <div className="min-w-0">
+                  <p className="text-xs font-medium text-[#ffb36b]">{activePhoto.tag}</p>
+                  <p className="font-display font-semibold text-base sm:text-lg text-white truncate">
+                    {activePhoto.caption}
+                  </p>
+                </div>
+                <a
+                  href="#location"
+                  className="pointer-events-auto hidden sm:inline-flex items-center gap-1.5 text-xs font-medium text-white/95 hover:text-secondary transition-colors whitespace-nowrap shrink-0"
+                >
+                  <MapPin className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>Kanhan</span>
+                </a>
+              </div>
+            </div>
+          </SpotlightCard>
+
+          {/* Minimal sleek segmented progress pills */}
           <div
-            className="hidden sm:grid grid-cols-6 gap-2"
+            className="flex items-center gap-2 px-1"
             role="group"
-            aria-label="Store photo thumbnails"
+            aria-label="Select store photo"
           >
             {STORE_PHOTOS.map((photo, index) => {
               const isActive = index === currentIndex;
@@ -273,42 +241,49 @@ export function HeroSection({
                   onClick={() => onChangeIndex(index)}
                   aria-label={`Show ${photo.thumbAlt}`}
                   aria-current={isActive ? 'true' : undefined}
-                  className={`rounded-md overflow-hidden transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+                  className={`h-1.5 rounded-full transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-kesar ${
                     isActive
-                      ? 'border-2 border-primary opacity-100'
-                      : 'border border-outline-variant opacity-75 hover:opacity-100'
+                      ? 'flex-[2.2] tricolor-hairline shadow-[0_0_12px_rgba(255,148,54,0.45)]'
+                      : 'flex-1 bg-white/18 hover:bg-white/35'
                   }`}
-                >
-                  <StoreImage
-                    src={photo.src}
-                    alt={photo.thumbAlt}
-                    fallbackLabel={photo.thumbAlt}
-                    className="w-full h-14 object-cover"
-                  />
-                </button>
+                />
               );
             })}
           </div>
-
-          {/* Mobile 2-Button Action Row */}
-          <div className="grid sm:hidden grid-cols-2 gap-3 pt-1">
-            <a
-              href="#location"
-              className="inline-flex items-center justify-center gap-1.5 px-4 py-3 rounded-md bg-primary text-on-primary font-label hover:bg-primary-container transition-colors duration-120"
-            >
-              <CornerUpRight className="w-4 h-4 shrink-0" aria-hidden="true" />
-              <span className="text-label-lg">Directions</span>
-            </a>
-            <a
-              href={STORE_INFO.phoneHref}
-              className="inline-flex items-center justify-center gap-1.5 px-4 py-3 rounded-md bg-surface-container-low text-on-surface border border-outline-variant font-label hover:bg-surface-container transition-colors duration-120"
-            >
-              <Phone className="w-4 h-4 text-secondary shrink-0" aria-hidden="true" />
-              <span className="text-label-lg">Call Store</span>
-            </a>
-          </div>
         </div>
       </div>
+
+      {/* Full-width Architectural Metrics Strip */}
+      <ScrollReveal className="mt-10 sm:mt-14">
+        <SpotlightCard className="rounded-2xl bg-[#101613]/72 backdrop-blur-xl border border-white/10 shadow-[0_14px_40px_rgba(0,0,0,0.32)]">
+          <div className="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-white/10">
+            <div className="px-6 py-5 sm:py-6 flex flex-col gap-1 transition-colors duration-200 hover:bg-[#ff9436]/[0.06]">
+              <p className="font-mono font-bold text-2xl sm:text-3xl tracking-tight text-kesar-ink tabular-nums">
+                5–50%
+              </p>
+              <p className="text-sm text-on-surface-variant">
+                Savings below printed MRP across every aisle
+              </p>
+            </div>
+            <div className="px-6 py-5 sm:py-6 flex flex-col gap-1 transition-colors duration-200 hover:bg-[#34d399]/[0.06]">
+              <p className="font-mono font-bold text-2xl sm:text-3xl tracking-tight text-secondary tabular-nums">
+                {STORE_INFO.hoursRange}
+              </p>
+              <p className="text-sm text-on-surface-variant">
+                Open daily at Santaji Chauk, Kanhan
+              </p>
+            </div>
+            <div className="px-6 py-5 sm:py-6 flex flex-col gap-1 transition-colors duration-200 hover:bg-white/[0.04]">
+              <p className="font-mono font-bold text-2xl sm:text-3xl tracking-tight text-white tabular-nums">
+                {STORE_INFO.rating} / 5.0
+              </p>
+              <p className="text-sm text-on-surface-variant">
+                Rated by neighborhood families on Google Maps
+              </p>
+            </div>
+          </div>
+        </SpotlightCard>
+      </ScrollReveal>
     </section>
   );
 }

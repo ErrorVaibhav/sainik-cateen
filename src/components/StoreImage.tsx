@@ -25,12 +25,12 @@ export function StoreImage({
   if (failed) {
     return (
       <div
-        className={`flex flex-col items-center justify-center gap-2 bg-gradient-to-br from-surface-container-low via-surface-container to-surface-container-high text-on-surface-variant p-4 text-center ${className}`}
+        className={`flex flex-col items-center justify-center gap-2 bg-gradient-to-br from-[#23150a] via-[#101613] to-[#0a2115] text-on-surface-variant p-4 text-center ${className}`}
         role="img"
         aria-label={alt}
       >
-        <Store className="w-8 h-8 text-primary/70 shrink-0" aria-hidden="true" />
-        <span className="text-label-sm font-label text-on-surface-variant max-w-[200px] leading-snug">
+        <Store className="w-8 h-8 text-kesar/80 shrink-0" aria-hidden="true" />
+        <span className="text-xs font-medium text-on-surface-variant max-w-[200px] leading-snug">
           {fallbackLabel || alt}
         </span>
       </div>
