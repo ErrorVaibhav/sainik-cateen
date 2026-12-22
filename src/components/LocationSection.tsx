@@ -161,13 +161,13 @@ export function LocationSection({ onOpenStorefrontPhoto }: LocationSectionProps)
                     alt={LOCATION_IMAGE.alt}
                     fallbackLabel="New Store Entrance · Santaji Chauk, Kanhan"
                     loading="lazy"
-                    className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                    className="w-full h-full object-cover"
                   />
                 </button>
 
                 <div
                   aria-hidden="true"
-                  className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-black/85 via-black/35 to-transparent pointer-events-none"
+                  className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-black/78 via-black/26 to-transparent pointer-events-none"
                 />
 
                 <div className="absolute top-4 left-4 px-3 py-1 rounded-full bg-black/60 backdrop-blur-md border border-white/15 text-white font-mono text-xs tabular-nums pointer-events-none">

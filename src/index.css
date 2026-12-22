@@ -10,10 +10,10 @@
   --color-secondary-container: #0c3523;
   --color-on-secondary-container: #6ee7b7;
 
-  --color-kesar: #ff9436;
-  --color-kesar-soft: rgba(255, 148, 54, 0.14);
-  --color-kesar-border: rgba(255, 148, 54, 0.36);
-  --color-kesar-ink: #ffb36b;
+  --color-kesar: #FF671F;
+  --color-kesar-soft: rgba(255, 103, 31, 0.16);
+  --color-kesar-border: rgba(255, 103, 31, 0.42);
+  --color-kesar-ink: #ffd0b5;
 
   --color-emerald-army: #19a863;
   --color-emerald-soft: rgba(52, 211, 153, 0.12);
@@ -47,67 +47,30 @@ html {
   background-color: #090d0b;
 }
 
-/* Slow ambient aurora drift keyframes (GPU-composited only) */
-@keyframes auroraDriftA {
+/* Pure India Flag Saffron (#FF671F) & Emerald Green smooth animation — both always visible together */
+@keyframes darkKesariEmeraldShift {
   0% {
-    transform: translate3d(-4%, -2%, 0) scale(1) rotate(0deg);
+    background-position: 0% 45%;
   }
   50% {
-    transform: translate3d(7%, 6%, 0) scale(1.12) rotate(10deg);
+    background-position: 100% 55%;
   }
   100% {
-    transform: translate3d(-4%, -2%, 0) scale(1) rotate(0deg);
+    background-position: 0% 45%;
   }
 }
 
-@keyframes auroraDriftB {
-  0% {
-    transform: translate3d(4%, 3%, 0) scale(1.02) rotate(0deg);
-  }
-  50% {
-    transform: translate3d(-6%, -5%, 0) scale(1.14) rotate(-10deg);
-  }
-  100% {
-    transform: translate3d(4%, 3%, 0) scale(1.02) rotate(0deg);
-  }
-}
-
-@keyframes auroraDriftC {
-  0% {
-    transform: translate3d(0%, 2%, 0) scale(0.96);
-  }
-  50% {
-    transform: translate3d(6%, -6%, 0) scale(1.12);
-  }
-  100% {
-    transform: translate3d(0%, 2%, 0) scale(0.96);
-  }
-}
-
-.aurora-blob-kesar {
-  animation: auroraDriftA 20s ease-in-out infinite;
-  will-change: transform;
-}
-
-.aurora-blob-emerald {
-  animation: auroraDriftB 24s ease-in-out infinite;
-  will-change: transform;
-}
-
-.aurora-blob-warm {
-  animation: auroraDriftC 16s ease-in-out infinite;
-  will-change: transform;
-}
-
-/* Subtle architectural dot grid for dark canvas */
-.bg-dot-grid {
-  background-image: radial-gradient(rgba(255, 255, 255, 0.085) 1px, transparent 1px);
-  background-size: 28px 28px;
-}
-
-.bg-dot-grid-accent {
-  background-image: radial-gradient(rgba(255, 168, 76, 0.42) 1.3px, transparent 1.3px);
-  background-size: 28px 28px;
+.dark-kesari-emerald-bg {
+  background: linear-gradient(
+    135deg,
+    #FF671F 0%,
+    #e05514 26%,
+    #0b3d28 52%,
+    #047857 76%,
+    #065f46 100%
+  );
+  background-size: 165% 165%;
+  animation: darkKesariEmeraldShift 10s ease-in-out infinite;
 }
 
 /* Glowing Tricolor accent hairline */
@@ -141,28 +104,27 @@ html {
   will-change: transform, opacity;
 }
 
-/* Bidirectional scroll fade-up & fade-down transitions */
+/* Bidirectional scroll fade-up & fade-down transitions (no scale blur on images) */
 .reveal-item {
   opacity: 0;
   transition:
     opacity 620ms cubic-bezier(0.22, 1, 0.36, 1),
     transform 680ms cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: transform, opacity;
 }
 
 .reveal-item.is-below {
   opacity: 0;
-  transform: translate3d(0, 34px, 0) scale(0.985);
+  transform: translate3d(0, 32px, 0);
 }
 
 .reveal-item.is-above {
   opacity: 0;
-  transform: translate3d(0, -30px, 0) scale(0.985);
+  transform: translate3d(0, -28px, 0);
 }
 
 .reveal-item.is-visible {
   opacity: 1;
-  transform: translate3d(0, 0, 0) scale(1);
+  transform: none;
 }
 
 /* Modern nav link animated underline */
@@ -206,8 +168,8 @@ html {
   transition: opacity 260ms ease-out;
   background: radial-gradient(
     420px circle at var(--spot-x) var(--spot-y),
-    rgba(255, 148, 54, 0.14),
-    rgba(52, 211, 153, 0.11) 44%,
+    rgba(255, 136, 26, 0.1),
+    rgba(16, 185, 129, 0.08) 45%,
     transparent 74%
   );
   z-index: 0;
@@ -240,9 +202,7 @@ html {
   html {
     scroll-behavior: auto;
   }
-  .aurora-blob-kesar,
-  .aurora-blob-emerald,
-  .aurora-blob-warm {
+  .dark-kesari-emerald-bg {
     animation: none !important;
   }
   .animate-fade-up,

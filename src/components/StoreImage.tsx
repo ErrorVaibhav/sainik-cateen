@@ -7,6 +7,7 @@ interface StoreImageProps {
   className?: string;
   fallbackLabel?: string;
   loading?: 'eager' | 'lazy';
+  priority?: boolean;
 }
 
 export function StoreImage({
@@ -15,6 +16,7 @@ export function StoreImage({
   className = '',
   fallbackLabel,
   loading = 'eager',
+  priority = false,
 }: StoreImageProps) {
   const [failed, setFailed] = useState(false);
 
@@ -42,6 +44,8 @@ export function StoreImage({
       src={src}
       alt={alt}
       loading={loading}
+      decoding={priority ? 'sync' : 'async'}
+      fetchPriority={priority ? 'high' : 'auto'}
       referrerPolicy="no-referrer"
       onError={() => setFailed(true)}
       className={className}

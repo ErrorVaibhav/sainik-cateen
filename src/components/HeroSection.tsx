@@ -74,31 +74,27 @@ export function HeroSection({
         <div className="lg:col-span-6 flex flex-col justify-center gap-6 sm:gap-7">
           {/* Quiet unboxed metadata line */}
           <div
-            className="animate-fade-up flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs sm:text-sm font-medium text-on-surface-variant"
+            className="animate-fade-up flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs sm:text-sm font-semibold text-white drop-shadow-[0_1px_6px_rgba(0,0,0,0.4)]"
             style={{ animationDelay: '40ms' }}
           >
-            <span className="text-kesar-ink">{STORE_INFO.shortLocation}</span>
-            <span aria-hidden="true" className="text-border-strong">·</span>
-            <span className="text-secondary">{STORE_INFO.hoursShort}</span>
-            <span aria-hidden="true" className="text-border-strong">·</span>
-            <span className="font-mono tabular-nums text-white/90">
-              {STORE_INFO.rating} Google Rating
-            </span>
+            <span>{STORE_INFO.shortLocation}</span>
+            <span aria-hidden="true" className="text-white/60">·</span>
+            <span>{STORE_INFO.hoursShort}</span>
+            <span aria-hidden="true" className="text-white/60">·</span>
+            <span className="font-mono tabular-nums">{STORE_INFO.rating} Google Rating</span>
           </div>
 
           {/* Display Headline */}
           <h1
-            className="animate-fade-up font-display font-extrabold text-[clamp(2.35rem,5.2vw,4.25rem)] leading-[1.06] tracking-[-0.03em] text-white text-balance"
+            className="animate-fade-up font-display font-extrabold text-[clamp(2.35rem,5.2vw,4.25rem)] leading-[1.06] tracking-[-0.03em] text-white text-balance drop-shadow-[0_3px_14px_rgba(0,0,0,0.35)]"
             style={{ animationDelay: '130ms' }}
           >
             Everyday essentials,{' '}
-            <span className="relative inline-block">
-              <span className="bg-gradient-to-r from-[#ff9e44] via-[#ffe0b5] to-[#34d399] bg-clip-text text-transparent">
-                5% to 50%
-              </span>
+            <span className="relative inline-block text-white">
+              <span>5% to 50%</span>
               <span
                 aria-hidden="true"
-                className="block h-[3px] w-full rounded-full mt-1 tricolor-hairline opacity-95"
+                className="block h-[4px] w-full rounded-full mt-1 bg-white/90 shadow-[0_2px_10px_rgba(0,0,0,0.28)]"
               />
             </span>{' '}
             below MRP.
@@ -106,7 +102,7 @@ export function HeroSection({
 
           {/* Lead Copy */}
           <p
-            className="animate-fade-up text-base sm:text-lg leading-relaxed text-on-surface-variant max-w-xl text-pretty"
+            className="animate-fade-up text-base sm:text-lg leading-relaxed text-white/95 max-w-xl text-pretty drop-shadow-[0_1px_8px_rgba(0,0,0,0.32)]"
             style={{ animationDelay: '220ms' }}
           >
             Welcome to {STORE_INFO.fullName} ({STORE_INFO.marathiName}). Shop fresh kitchen
@@ -121,7 +117,7 @@ export function HeroSection({
           >
             <a
               href="#categories"
-              className="group inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-primary text-white text-sm font-semibold hover:bg-primary-container transition-all duration-200 shadow-[0_8px_28px_rgba(190,28,40,0.45)] hover:-translate-y-0.5 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-kesar focus-visible:ring-offset-2 focus-visible:ring-offset-[#090d0b]"
+              className="group inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-primary text-white text-sm font-semibold hover:bg-primary-container transition-all duration-200 shadow-[0_8px_28px_rgba(0,0,0,0.38)] hover:-translate-y-0.5 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#090d0b]"
             >
               <span>Explore Daily Needs</span>
               <ArrowDown
@@ -131,9 +127,9 @@ export function HeroSection({
             </a>
             <a
               href={STORE_INFO.phoneHref}
-              className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-emerald-soft backdrop-blur-md border border-emerald-border text-secondary text-sm font-semibold hover:bg-[#34d399]/20 transition-all duration-200 hover:-translate-y-0.5 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary"
+              className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-[#090d0b]/75 backdrop-blur-md border border-white/25 text-white text-sm font-semibold hover:bg-[#090d0b]/90 transition-all duration-200 hover:-translate-y-0.5 whitespace-nowrap shadow-[0_6px_20px_rgba(0,0,0,0.28)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
             >
-              <Phone className="w-4 h-4 shrink-0" aria-hidden="true" />
+              <Phone className="w-4 h-4 text-secondary shrink-0" aria-hidden="true" />
               <span className="font-mono tabular-nums">{STORE_INFO.phoneDisplay}</span>
             </a>
           </div>
@@ -148,11 +144,11 @@ export function HeroSection({
           className="animate-fade-up lg:col-span-6 flex flex-col gap-3.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-kesar rounded-3xl"
           style={{ animationDelay: '180ms' }}
         >
-          <SpotlightCard className="flex-1 rounded-3xl bg-[#101613]/80 backdrop-blur-md border border-white/12 shadow-[0_24px_60px_rgba(0,0,0,0.48)]">
+          <SpotlightCard className="flex-1 rounded-3xl bg-[#09120e] border border-white/12 shadow-[0_24px_60px_rgba(0,0,0,0.48)]">
             <div
               onTouchStart={handleTouchStart}
               onTouchEnd={handleTouchEnd}
-              className="relative h-72 sm:h-[420px] lg:h-full min-h-[340px] w-full overflow-hidden rounded-3xl select-none group"
+              className="relative aspect-[4/3] sm:aspect-auto sm:h-[420px] lg:h-full min-h-[300px] w-full overflow-hidden rounded-3xl select-none group"
             >
               <button
                 type="button"
@@ -164,14 +160,15 @@ export function HeroSection({
                   src={activePhoto.src}
                   alt={activePhoto.alt}
                   fallbackLabel={activePhoto.caption}
-                  className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+                  priority
+                  className="w-full h-full object-cover"
                 />
               </button>
 
-              {/* Soft readability scrim at bottom */}
+              {/* Soft readability scrim strictly along bottom edge */}
               <div
                 aria-hidden="true"
-                className="absolute inset-x-0 bottom-0 h-36 bg-gradient-to-t from-black/85 via-black/40 to-transparent pointer-events-none"
+                className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-black/78 via-black/28 to-transparent pointer-events-none"
               />
 
               {/* Top controls */}

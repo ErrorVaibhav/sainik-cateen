@@ -25,13 +25,13 @@ export function CategoriesSection() {
             <ScrollReveal key={pack.id} delayMs={index * 110} className="h-full">
               <SpotlightCard className="h-full rounded-3xl bg-[#101613]/75 backdrop-blur-xl border border-white/10 shadow-[0_18px_46px_rgba(0,0,0,0.42)] transition-transform duration-300 hover:-translate-y-1">
                 <article className="h-full grid grid-cols-1 sm:grid-cols-12 items-stretch group">
-                  <div className="sm:col-span-5 relative overflow-hidden min-h-[220px]">
+                  <div className="sm:col-span-5 relative overflow-hidden aspect-[4/3] sm:aspect-auto sm:min-h-[240px]">
                     <StoreImage
                       src={pack.image}
                       alt={pack.imageAlt}
                       fallbackLabel={pack.title}
                       loading="lazy"
-                      className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                      className="w-full h-full object-cover"
                     />
                   </div>
                   <div className="sm:col-span-7 p-6 sm:p-8 flex flex-col justify-between gap-5">
