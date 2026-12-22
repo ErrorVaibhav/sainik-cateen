@@ -198,11 +198,41 @@ html {
   z-index: 1;
 }
 
+/* Auto image slider opacity transition (zero scale to preserve image sharpness) */
+@keyframes slideFadeIn {
+  from {
+    opacity: 0.25;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.slide-fade-in {
+  animation: slideFadeIn 550ms ease-out forwards;
+}
+
+@keyframes slideProgressFill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.slide-progress-fill {
+  transform-origin: left center;
+  animation: slideProgressFill 3000ms linear forwards;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
-  .dark-kesari-emerald-bg {
+  .dark-kesari-emerald-bg,
+  .slide-fade-in,
+  .slide-progress-fill {
     animation: none !important;
   }
   .animate-fade-up,

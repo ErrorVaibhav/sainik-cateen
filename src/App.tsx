@@ -30,6 +30,7 @@ export default function App() {
           currentIndex={heroIndex}
           onChangeIndex={setHeroIndex}
           onOpenLightbox={openLightbox}
+          isPaused={lightboxOpen}
         />
         <GallerySection onSelectPhoto={openLightbox} />
         <CategoriesSection />

@@ -1,4 +1,4 @@
-import { useState, useRef, type TouchEvent, type KeyboardEvent } from 'react';
+import { useState, useRef, useEffect, type TouchEvent, type KeyboardEvent } from 'react';
 import {
   ChevronLeft,
   ChevronRight,
@@ -6,28 +6,63 @@ import {
   Phone,
   Maximize2,
   MapPin,
+  Pause,
+  Play,
 } from 'lucide-react';
 import { STORE_INFO, STORE_PHOTOS } from '../data/storeData';
 import { StoreImage } from './StoreImage';
 import { SpotlightCard } from './SpotlightCard';
 import { ScrollReveal } from './ScrollReveal';
 
+const AUTO_SLIDE_INTERVAL_MS = 3000;
+
 interface HeroSectionProps {
   currentIndex: number;
   onChangeIndex: (index: number) => void;
   onOpenLightbox: (index: number) => void;
+  isPaused?: boolean;
 }
 
 export function HeroSection({
   currentIndex,
   onChangeIndex,
   onOpenLightbox,
+  isPaused = false,
 }: HeroSectionProps) {
   const [touchStartX, setTouchStartX] = useState<number | null>(null);
+  const [isAutoPlaying, setIsAutoPlaying] = useState(true);
+  const [isHovered, setIsHovered] = useState(false);
+  const [isTabHidden, setIsTabHidden] = useState(false);
   const sliderRef = useRef<HTMLDivElement>(null);
 
   const total = STORE_PHOTOS.length;
   const activePhoto = STORE_PHOTOS[currentIndex];
+  const shouldAutoAdvance = total > 1 && isAutoPlaying && !isPaused && !isHovered && !isTabHidden;
+
+  useEffect(() => {
+    const handleVisibilityChange = () => {
+      setIsTabHidden(document.hidden);
+    };
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    return () => document.removeEventListener('visibilitychange', handleVisibilityChange);
+  }, []);
+
+  // Preload the next slide so auto-transitions appear immediately without blank flashes
+  useEffect(() => {
+    if (total <= 1) return;
+    const nextPhoto = STORE_PHOTOS[(currentIndex + 1) % total];
+    const preload = new Image();
+    preload.src = nextPhoto.src;
+  }, [currentIndex, total]);
+
+  // Resettable 4s auto-advance interval
+  useEffect(() => {
+    if (!shouldAutoAdvance) return;
+    const timer = window.setTimeout(() => {
+      onChangeIndex((currentIndex + 1) % total);
+    }, AUTO_SLIDE_INTERVAL_MS);
+    return () => window.clearTimeout(timer);
+  }, [shouldAutoAdvance, currentIndex, total, onChangeIndex]);
 
   const handlePrev = () => {
     onChangeIndex((currentIndex - 1 + total) % total);
@@ -140,6 +175,8 @@ export function HeroSection({
           ref={sliderRef}
           tabIndex={0}
           onKeyDown={handleKeyDown}
+          onMouseEnter={() => setIsHovered(true)}
+          onMouseLeave={() => setIsHovered(false)}
           aria-label="Featured storefront photo viewer"
           className="animate-fade-up lg:col-span-6 flex flex-col justify-center gap-3.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-kesar rounded-3xl"
           style={{ animationDelay: '180ms' }}
@@ -148,7 +185,7 @@ export function HeroSection({
             <div
               onTouchStart={handleTouchStart}
               onTouchEnd={handleTouchEnd}
-              className="relative aspect-[16/9] w-full overflow-hidden rounded-3xl select-none group"
+              className="relative aspect-[16/9] w-full overflow-hidden rounded-3xl select-none group bg-[#09120e]"
             >
               <button
                 type="button"
@@ -157,11 +194,12 @@ export function HeroSection({
                 className="block w-full h-full cursor-zoom-in focus-visible:outline-none"
               >
                 <StoreImage
+                  key={activePhoto.id}
                   src={activePhoto.src}
                   alt={activePhoto.alt}
                   fallbackLabel={activePhoto.caption}
                   priority
-                  className="w-full h-full object-cover"
+                  className="w-full h-full object-cover slide-fade-in"
                 />
               </button>
 
@@ -176,14 +214,29 @@ export function HeroSection({
                 <span className="px-3 py-1 rounded-full bg-black/60 backdrop-blur-md border border-white/15 text-white font-mono text-xs tabular-nums">
                   {String(currentIndex + 1).padStart(2, '0')} / {String(total).padStart(2, '0')}
                 </span>
-                <button
-                  type="button"
-                  onClick={() => onOpenLightbox(currentIndex)}
-                  aria-label="Open fullscreen photo"
-                  className="pointer-events-auto w-9 h-9 rounded-full bg-black/55 backdrop-blur-md border border-white/20 text-white flex items-center justify-center hover:bg-black/80 transition-all duration-150 hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-kesar"
-                >
-                  <Maximize2 className="w-4 h-4" aria-hidden="true" />
-                </button>
+                <div className="flex items-center gap-2 pointer-events-auto">
+                  <button
+                    type="button"
+                    onClick={() => setIsAutoPlaying((prev) => !prev)}
+                    aria-label={isAutoPlaying ? 'Pause automatic slideshow' : 'Play automatic slideshow'}
+                    aria-pressed={!isAutoPlaying}
+                    className="w-9 h-9 rounded-full bg-black/55 backdrop-blur-md border border-white/20 text-white flex items-center justify-center hover:bg-black/80 transition-all duration-150 hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-kesar"
+                  >
+                    {isAutoPlaying ? (
+                      <Pause className="w-3.5 h-3.5" aria-hidden="true" />
+                    ) : (
+                      <Play className="w-3.5 h-3.5 translate-x-[0.5px]" aria-hidden="true" />
+                    )}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onOpenLightbox(currentIndex)}
+                    aria-label="Open fullscreen photo"
+                    className="w-9 h-9 rounded-full bg-black/55 backdrop-blur-md border border-white/20 text-white flex items-center justify-center hover:bg-black/80 transition-all duration-150 hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-kesar"
+                  >
+                    <Maximize2 className="w-4 h-4" aria-hidden="true" />
+                  </button>
+                </div>
               </div>
 
               {/* Prev / Next arrows */}
@@ -238,12 +291,22 @@ export function HeroSection({
                   onClick={() => onChangeIndex(index)}
                   aria-label={`Show ${photo.thumbAlt}`}
                   aria-current={isActive ? 'true' : undefined}
-                  className={`h-1.5 rounded-full transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-kesar ${
+                  className={`relative h-1.5 rounded-full overflow-hidden transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-kesar ${
                     isActive
-                      ? 'flex-[2.2] tricolor-hairline shadow-[0_0_12px_rgba(255,148,54,0.45)]'
+                      ? 'flex-[2.2] bg-white/25 shadow-[0_0_12px_rgba(255,148,54,0.35)]'
                       : 'flex-1 bg-white/18 hover:bg-white/35'
                   }`}
-                />
+                >
+                  {isActive && (
+                    <span
+                      key={`${photo.id}-${shouldAutoAdvance ? 'play' : 'pause'}`}
+                      aria-hidden="true"
+                      className={`block h-full w-full tricolor-hairline ${
+                        shouldAutoAdvance ? 'slide-progress-fill' : ''
+                      }`}
+                    />
+                  )}
+                </button>
               );
             })}
           </div>
