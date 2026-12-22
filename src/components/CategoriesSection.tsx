@@ -80,7 +80,7 @@ export function CategoriesSection() {
       <ScrollReveal delayMs={160} className="mt-8 sm:mt-10">
         <div className="pt-6 border-t border-white/10 flex flex-col md:flex-row md:items-center justify-between gap-4">
           <span className="text-xs font-semibold tracking-wider text-on-surface-variant shrink-0">
-            In-Store Aisles
+            Store Sections
           </span>
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-on-surface-variant">
             {AISLE_DEPARTMENTS.map((dept, i) => (

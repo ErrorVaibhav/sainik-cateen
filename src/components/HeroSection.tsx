@@ -259,7 +259,7 @@ export function HeroSection({
                 5–50%
               </p>
               <p className="text-sm text-on-surface-variant">
-                Savings below printed MRP across every aisle
+                Savings below printed MRP on every item
               </p>
             </div>
             <div className="px-6 py-5 sm:py-6 flex flex-col gap-1 transition-colors duration-200 hover:bg-[#34d399]/[0.06]">
