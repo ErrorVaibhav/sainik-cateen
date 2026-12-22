@@ -176,7 +176,7 @@ export function LocationSection({ onOpenStorefrontPhoto }: LocationSectionProps)
 
                 <div className="absolute bottom-4 inset-x-5 flex flex-wrap items-end justify-between gap-3">
                   <div>
-                    <p className="text-xs text-[#ffb36b]">New Store Entrance</p>
+                    <p className="text-xs text-[#ffb36b]">Evening Storefront</p>
                     <p className="font-display font-semibold text-base text-white">
                       Santaji Chauk, Kanhan · 441401
                     </p>

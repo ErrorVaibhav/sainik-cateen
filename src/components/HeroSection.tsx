@@ -141,14 +141,14 @@ export function HeroSection({
           tabIndex={0}
           onKeyDown={handleKeyDown}
           aria-label="Featured storefront photo viewer"
-          className="animate-fade-up lg:col-span-6 flex flex-col gap-3.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-kesar rounded-3xl"
+          className="animate-fade-up lg:col-span-6 flex flex-col justify-center gap-3.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-kesar rounded-3xl"
           style={{ animationDelay: '180ms' }}
         >
-          <SpotlightCard className="flex-1 rounded-3xl bg-[#09120e] border border-white/12 shadow-[0_24px_60px_rgba(0,0,0,0.48)]">
+          <SpotlightCard className="rounded-3xl bg-[#09120e] border border-white/12 shadow-[0_24px_60px_rgba(0,0,0,0.48)]">
             <div
               onTouchStart={handleTouchStart}
               onTouchEnd={handleTouchEnd}
-              className="relative aspect-[4/3] sm:aspect-auto sm:h-[420px] lg:h-full min-h-[300px] w-full overflow-hidden rounded-3xl select-none group"
+              className="relative aspect-[16/9] w-full overflow-hidden rounded-3xl select-none group"
             >
               <button
                 type="button"

@@ -105,7 +105,7 @@ export function PhotoLightbox({
         </div>
 
         {/* Thumbnail Strip */}
-        <div className="grid grid-cols-6 gap-2 max-w-xl mx-auto w-full">
+        <div className="grid grid-cols-4 sm:grid-cols-7 gap-2 max-w-2xl mx-auto w-full">
           {STORE_PHOTOS.map((photo, index) => {
             const isActive = index === currentIndex;
             return (
@@ -123,7 +123,7 @@ export function PhotoLightbox({
                 <StoreImage
                   src={photo.src}
                   alt={photo.thumbAlt}
-                  className="w-full h-12 object-cover"
+                  className="w-full aspect-[16/9] object-cover"
                 />
               </button>
             );
