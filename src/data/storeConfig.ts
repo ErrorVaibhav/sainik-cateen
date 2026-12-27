@@ -282,6 +282,21 @@ export const STORE_CONFIG = {
     },
   ] as GalleryPhoto[],
 
+  /**
+   * Optional static fallback reviews (only used when live Google Maps sync is unavailable).
+   * Paste genuine 4–5 star customer reviews here so visitors can read them directly on the website
+   * even on static builds without VITE_GOOGLE_MAPS_API_KEY.
+   * Example entry:
+   *   { authorName: 'Reviewer Name', rating: 5, text: 'Great clean store.', relativeTime: '2 weeks ago' }
+   */
+  featuredReviews: [] as readonly {
+    authorName: string;
+    rating: number;
+    text: string;
+    relativeTime?: string;
+    authorUri?: string;
+  }[],
+
   trustPillars: [
     {
       id: 'discipline',

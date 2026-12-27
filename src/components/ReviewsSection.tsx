@@ -59,7 +59,23 @@ function AuthorAvatar({ review }: { review: LiveReview }) {
 export function ReviewsSection({ mapsEnabled, mapsSync }: ReviewsSectionProps) {
   const { data, status, hasLibrary, syncNow } = mapsSync;
   const mapsUrl = data.googleMapsUri ?? STORE_CONFIG.maps.directionsUrl;
-  const topReviews = data.reviews;
+
+  // Use live Google Maps 4–5★ reviews first; fall back to owner-provided real reviews on static builds
+  const staticReviews: LiveReview[] = STORE_CONFIG.featuredReviews
+    .filter((r) => r.rating >= 4 && r.rating <= 5)
+    .map((r, index) => ({
+      id: `static-review-${index}-${r.authorName}`,
+      authorName: r.authorName,
+      authorUri: r.authorUri ?? null,
+      authorPhotoUri: null,
+      rating: r.rating,
+      text: r.text,
+      relativeTime: r.relativeTime ?? null,
+      publishTimeMs: 0,
+    }));
+
+  const isShowingLiveReviews = data.reviews.length > 0;
+  const topReviews = isShowingLiveReviews ? data.reviews : staticReviews;
 
   return (
     <section
@@ -127,10 +143,10 @@ export function ReviewsSection({ mapsEnabled, mapsSync }: ReviewsSectionProps) {
                 href={mapsUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#D96B27] hover:bg-[#BE581A] text-white text-xs sm:text-sm font-semibold transition-colors shadow-[0_6px_16px_rgba(217,107,39,0.24)]"
+                className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-[#1B5E3A] hover:text-[#D96B27] underline underline-offset-4 transition-colors px-2 py-2"
               >
-                <ExternalLink className="w-4 h-4 shrink-0" aria-hidden="true" />
-                <span>Read all on Google Maps</span>
+                <span>See all on Google Maps</span>
+                <ExternalLink className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
               </a>
             </div>
           </div>
@@ -186,15 +202,17 @@ export function ReviewsSection({ mapsEnabled, mapsSync }: ReviewsSectionProps) {
 
                   {/* Source attribution */}
                   <div className="mt-5 pt-3.5 border-t border-[#ECE7DC] flex items-center justify-between text-[11px] font-semibold uppercase tracking-[0.08em] text-[#6B7066]">
-                    <span>Google Maps Review</span>
-                    <a
-                      href={mapsUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-[#1B5E3A] hover:underline"
-                    >
-                      View
-                    </a>
+                    <span>{isShowingLiveReviews ? 'Google Maps Review' : 'Customer Review'}</span>
+                    {isShowingLiveReviews && (
+                      <a
+                        href={mapsUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-[#1B5E3A] hover:underline"
+                      >
+                        View
+                      </a>
+                    )}
                   </div>
                 </article>
               </ScrollReveal>
@@ -210,16 +228,16 @@ export function ReviewsSection({ mapsEnabled, mapsSync }: ReviewsSectionProps) {
               )}
             </div>
             <h3 className="text-lg font-bold text-[#141914]">
-              {!mapsEnabled
-                ? 'Customer reviews are hosted live on Google Maps'
-                : status === 'loading'
-                  ? 'Loading latest 4★ & 5★ reviews from Google Maps…'
-                  : status === 'error'
-                    ? mapsSync.errorMessage || 'Unable to load reviews right now'
-                    : 'No 4★ or 5★ reviews returned yet from Google Maps'}
+              {status === 'loading'
+                ? 'Loading latest 4★ & 5★ reviews…'
+                : status === 'error'
+                  ? mapsSync.errorMessage || 'Unable to load reviews right now'
+                  : 'Latest customer reviews coming right up'}
             </h3>
             <p className="text-sm text-[#4A4F47] max-w-md leading-relaxed">
-              Visit our Google Maps listing to read verified reviews from local shoppers or share your own experience.
+              {mapsEnabled
+                ? 'No 4-star or 5-star reviews were returned yet. Tap Try Again to check for new reviews.'
+                : 'Verified 4-star and 5-star customer reviews appear right here on this page once live sync is active.'}
             </p>
             <div className="mt-2 flex flex-wrap items-center justify-center gap-3">
               {mapsEnabled && status !== 'loading' && (
@@ -232,15 +250,6 @@ export function ReviewsSection({ mapsEnabled, mapsSync }: ReviewsSectionProps) {
                   <span>Try Again</span>
                 </button>
               )}
-              <a
-                href={mapsUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#D96B27] hover:bg-[#BE581A] text-white text-sm font-semibold transition-colors"
-              >
-                <ExternalLink className="w-4 h-4" aria-hidden="true" />
-                <span>Open Google Maps Reviews</span>
-              </a>
             </div>
           </div>
         )}
