@@ -1,125 +1,83 @@
 @import "tailwindcss";
 
 @theme {
-  /* Dark Indian Army Theme — Deep Obsidian, Rich Kesar, Vibrant Emerald, Crimson CTA */
-  --color-primary: #be1c28;
+  /* Warm Tricolor Theme matching the Sainik Canteen logo — Ivory, Warm Charcoal, Saffron, Gold & Forest Green */
+  --color-canvas: #faf8f4;
+  --color-canvas-subtle: #f2efe8;
+  --color-surface: #ffffff;
+  --color-charcoal: #141914;
+  --color-charcoal-deep: #0d110d;
+  --color-charcoal-soft: #1f261f;
+  --color-ink: #141914;
+  --color-ink-muted: #4a4f47;
+  --color-saffron: #d96b27;
+  --color-saffron-hover: #be581a;
+  --color-saffron-tint: #fdf1e8;
+  --color-gold: #e5b54d;
+  --color-forest: #1b5e3a;
+  --color-forest-tint: #eaf3ed;
+  --color-line: #e4dfd4;
+
+  /* Compatibility tokens */
+  --color-primary: #d96b27;
   --color-on-primary: #ffffff;
-  --color-primary-container: #d92634;
-  --color-secondary: #34d399;
-  --color-on-secondary: #052e1c;
-  --color-secondary-container: #0c3523;
-  --color-on-secondary-container: #6ee7b7;
+  --color-secondary: #1b5e3a;
+  --color-on-surface: #141914;
+  --color-on-surface-variant: #4a4f47;
 
-  --color-kesar: #FF671F;
-  --color-kesar-soft: rgba(255, 103, 31, 0.16);
-  --color-kesar-border: rgba(255, 103, 31, 0.42);
-  --color-kesar-ink: #ffd0b5;
-
-  --color-emerald-army: #19a863;
-  --color-emerald-soft: rgba(52, 211, 153, 0.12);
-  --color-emerald-border: rgba(52, 211, 153, 0.34);
-
-  --color-surface: #090d0b;
-  --color-surface-card: rgba(16, 22, 19, 0.72);
-  --color-surface-card-strong: rgba(20, 28, 24, 0.86);
-  --color-surface-muted: #141c18;
-  --color-on-surface: #f4f7f5;
-  --color-on-surface-variant: #b3c0b8;
-  --color-border-subtle: rgba(255, 255, 255, 0.1);
-  --color-border-strong: rgba(255, 255, 255, 0.22);
-  --color-inverse-surface: #050806;
-  --color-inverse-on-surface: #f4f7f5;
-
-  /* Fonts */
-  --font-display: "Outfit", sans-serif;
-  --font-headline: "Outfit", sans-serif;
-  --font-body: "Plus Jakarta Sans", sans-serif;
-  --font-label: "Plus Jakarta Sans", sans-serif;
-  --font-mono: "JetBrains Mono", monospace;
-
-  /* Easing */
-  --ease-modern: cubic-bezier(0.22, 1, 0.36, 1);
+  /* Typography */
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-display: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-body: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
 }
 
 html {
   scroll-behavior: smooth;
-  color-scheme: dark;
-  background-color: #090d0b;
+  color-scheme: light;
+  background-color: #faf8f4;
 }
 
-/* Pure India Flag Saffron (#FF671F) & Emerald Green smooth animation — both always visible together */
-@keyframes darkKesariEmeraldShift {
-  0% {
-    background-position: 0% 45%;
-  }
-  50% {
-    background-position: 100% 55%;
-  }
-  100% {
-    background-position: 0% 45%;
-  }
+body {
+  background-color: #faf8f4;
+  color: #141914;
+  overflow-x: hidden;
 }
 
-.dark-kesari-emerald-bg {
-  background: linear-gradient(
-    135deg,
-    #FF671F 0%,
-    #e05514 26%,
-    #0b3d28 52%,
-    #047857 76%,
-    #065f46 100%
-  );
-  background-size: 165% 165%;
-  animation: darkKesariEmeraldShift 10s ease-in-out infinite;
-}
-
-/* Glowing Tricolor accent hairline */
-.tricolor-hairline {
+/* Crisp 4px horizontal tricolor stripe (Saffron / Ivory / Forest Green) */
+.tricolor-top-bar {
+  height: 4px;
   background: linear-gradient(
     90deg,
-    #ff8826 0%,
-    #ffb45e 28%,
-    #ffffff 48%,
-    #ffffff 52%,
-    #34d399 72%,
-    #10b981 100%
+    #d96b27 0%,
+    #d96b27 33.33%,
+    #faf8f4 33.33%,
+    #faf8f4 66.66%,
+    #1b5e3a 66.66%,
+    #1b5e3a 100%
   );
 }
 
-/* Hero entrance animation */
-@keyframes fadeUpIn {
-  from {
-    opacity: 0;
-    transform: translate3d(0, 20px, 0);
-  }
-  to {
-    opacity: 1;
-    transform: translate3d(0, 0, 0);
-  }
+/* Live scroll progress fill gradient harmonized with the logo watercolor washes */
+.scroll-progress-fill {
+  background: linear-gradient(90deg, #d96b27 0%, #e5b54d 48%, #1b5e3a 100%);
 }
 
-.animate-fade-up {
-  opacity: 0;
-  animation: fadeUpIn 720ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
-  will-change: transform, opacity;
-}
-
-/* Bidirectional scroll fade-up & fade-down transitions (no scale blur on images) */
+/* Smooth section reveal transitions */
 .reveal-item {
   opacity: 0;
   transition:
-    opacity 620ms cubic-bezier(0.22, 1, 0.36, 1),
-    transform 680ms cubic-bezier(0.22, 1, 0.36, 1);
+    opacity 600ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 660ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .reveal-item.is-below {
   opacity: 0;
-  transform: translate3d(0, 32px, 0);
+  transform: translate3d(0, 26px, 0);
 }
 
 .reveal-item.is-above {
   opacity: 0;
-  transform: translate3d(0, -28px, 0);
+  transform: translate3d(0, -18px, 0);
 }
 
 .reveal-item.is-visible {
@@ -127,123 +85,36 @@ html {
   transform: none;
 }
 
-/* Modern nav link animated underline */
-.nav-link-modern {
+/* Clean nav link hover underline */
+.nav-link-clean {
   position: relative;
 }
 
-.nav-link-modern::after {
+.nav-link-clean::after {
   content: "";
   position: absolute;
   left: 0;
   right: 0;
   bottom: -4px;
-  height: 1.5px;
-  background: linear-gradient(90deg, #ff9436, #34d399);
+  height: 2px;
+  background-color: #d96b27;
   transform: scaleX(0);
   transform-origin: left;
-  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.nav-link-modern:hover::after,
-.nav-link-modern:focus-visible::after {
+.nav-link-clean:hover::after,
+.nav-link-clean:focus-visible::after {
   transform: scaleX(1);
-}
-
-/* Cursor-reactive Spotlight Card sheen (rich dark glow) */
-.spotlight-card {
-  position: relative;
-  overflow: hidden;
-  --spot-x: 50%;
-  --spot-y: 50%;
-  --spot-opacity: 0;
-}
-
-.spotlight-card::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  opacity: var(--spot-opacity);
-  transition: opacity 260ms ease-out;
-  background: radial-gradient(
-    420px circle at var(--spot-x) var(--spot-y),
-    rgba(255, 136, 26, 0.1),
-    rgba(16, 185, 129, 0.08) 45%,
-    transparent 74%
-  );
-  z-index: 0;
-}
-
-.spotlight-card::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  padding: 1px;
-  pointer-events: none;
-  opacity: var(--spot-opacity);
-  transition: opacity 260ms ease-out;
-  background: radial-gradient(
-    320px circle at var(--spot-x) var(--spot-y),
-    rgba(255, 158, 68, 0.65),
-    rgba(52, 211, 153, 0.55) 52%,
-    transparent 78%
-  );
-  -webkit-mask:
-    linear-gradient(#fff 0 0) content-box,
-    linear-gradient(#fff 0 0);
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
-  z-index: 1;
-}
-
-/* Auto image slider opacity transition (zero scale to preserve image sharpness) */
-@keyframes slideFadeIn {
-  from {
-    opacity: 0.25;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
-.slide-fade-in {
-  animation: slideFadeIn 550ms ease-out forwards;
-}
-
-@keyframes slideProgressFill {
-  from {
-    transform: scaleX(0);
-  }
-  to {
-    transform: scaleX(1);
-  }
-}
-
-.slide-progress-fill {
-  transform-origin: left center;
-  animation: slideProgressFill 3000ms linear forwards;
 }
 
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
-  .dark-kesari-emerald-bg,
-  .slide-fade-in,
-  .slide-progress-fill {
-    animation: none !important;
-  }
-  .animate-fade-up,
   .reveal-item {
     opacity: 1 !important;
     transform: none !important;
-    animation: none !important;
     transition: none !important;
-  }
-  .spotlight-card::before,
-  .spotlight-card::after {
-    display: none;
   }
 }

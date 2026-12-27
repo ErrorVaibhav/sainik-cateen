@@ -1,18 +1,25 @@
-import { useState } from 'react';
-import { AmbientBackground } from './components/AmbientBackground';
-import { Header } from './components/Header';
-import { HeroSection } from './components/HeroSection';
-import { GallerySection } from './components/GallerySection';
-import { CategoriesSection } from './components/CategoriesSection';
-import { LocationSection } from './components/LocationSection';
-import { Footer } from './components/Footer';
-import { PhotoLightbox } from './components/PhotoLightbox';
+import { useState, useEffect } from 'react';
 import { ScrollProgressBar } from './components/ScrollProgressBar';
+import { Header } from './components/Header';
+import { Hero } from './components/Hero';
+import { CategoryShowcase } from './components/CategoryShowcase';
+import { BrandsStrip } from './components/BrandsStrip';
+import { InteriorGallery } from './components/InteriorGallery';
+import { TrustStrip } from './components/TrustStrip';
+import { DirectionsFooter } from './components/DirectionsFooter';
+import { PhotoLightbox } from './components/PhotoLightbox';
+import { STORE_CONFIG } from './data/storeConfig';
 
 export default function App() {
-  const [heroIndex, setHeroIndex] = useState(0);
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [lightboxIndex, setLightboxIndex] = useState(0);
+  const [quotaExceeded, setQuotaExceeded] = useState(false);
+
+  useEffect(() => {
+    const handleQuotaExceeded = () => setQuotaExceeded(true);
+    window.addEventListener('gmp-quota-exceeded', handleQuotaExceeded);
+    return () => window.removeEventListener('gmp-quota-exceeded', handleQuotaExceeded);
+  }, []);
 
   const openLightbox = (index: number) => {
     setLightboxIndex(index);
@@ -20,35 +27,44 @@ export default function App() {
   };
 
   return (
-    <div id="top" className="relative isolate min-h-screen flex flex-col text-on-surface">
-      <AmbientBackground />
+    <div id="top" className="min-h-screen flex flex-col bg-[#FAF8F4] text-[#141914]">
       <ScrollProgressBar />
+
+      {quotaExceeded && (
+        <div className="bg-amber-50 border-b border-amber-200 text-amber-900 px-4 py-2.5 text-xs md:text-sm text-center sticky top-[4px] z-50 shadow-sm">
+          <span>
+            Google Maps Platform quota reached. If you are the app owner, visit{' '}
+            <a
+              href="https://developers.google.com/maps/ai/ai-studio?utm_campaign=gmp_mcp_codeassist_v1_aistudio#quota_exceeded_errors"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="underline font-semibold text-amber-950 hover:text-amber-800"
+            >
+              maps developer site
+            </a>{' '}
+            for instructions to update your account.
+          </span>
+        </div>
+      )}
+
       <Header />
 
-      <main className="relative z-10 flex-1">
-        <HeroSection
-          currentIndex={heroIndex}
-          onChangeIndex={setHeroIndex}
-          onOpenLightbox={openLightbox}
-          isPaused={lightboxOpen}
-        />
-        <GallerySection onSelectPhoto={openLightbox} />
-        <CategoriesSection />
-        <LocationSection onOpenStorefrontPhoto={() => openLightbox(1)} />
+      <main className="flex-1">
+        <Hero />
+        <CategoryShowcase />
+        <BrandsStrip />
+        <InteriorGallery onSelectPhoto={openLightbox} />
+        <TrustStrip />
       </main>
 
-      <div className="relative z-10">
-        <Footer />
-      </div>
+      <DirectionsFooter />
 
       <PhotoLightbox
+        photos={STORE_CONFIG.interiorGallery}
         isOpen={lightboxOpen}
         currentIndex={lightboxIndex}
         onClose={() => setLightboxOpen(false)}
-        onChangeIndex={(index) => {
-          setLightboxIndex(index);
-          setHeroIndex(index);
-        }}
+        onChangeIndex={setLightboxIndex}
       />
     </div>
   );

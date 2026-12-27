@@ -1,44 +1,52 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef } from 'react';
 
+/**
+ * Fixed top scroll progress indicator styled with the logo's saffron → gold → forest green washes.
+ * Updates via requestAnimationFrame and GPU transform (scaleX) for zero layout thrash.
+ */
 export function ScrollProgressBar() {
-  const [progress, setProgress] = useState(0);
+  const barRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     let rafId = 0;
 
     const updateProgress = () => {
-      rafId = 0;
-      const scrollTop = window.scrollY;
-      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
-      const next = docHeight > 0 ? Math.min(1, Math.max(0, scrollTop / docHeight)) : 0;
-      setProgress(next);
+      const el = barRef.current;
+      if (!el) return;
+
+      const doc = document.documentElement;
+      const scrollTop = window.scrollY || doc.scrollTop || 0;
+      const maxScroll = Math.max(doc.scrollHeight - window.innerHeight, 1);
+      const progress = Math.min(Math.max(scrollTop / maxScroll, 0), 1);
+
+      el.style.transform = `scaleX(${progress})`;
     };
 
-    const onScroll = () => {
-      if (!rafId) {
-        rafId = window.requestAnimationFrame(updateProgress);
-      }
+    const scheduleUpdate = () => {
+      if (rafId) cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(updateProgress);
     };
 
     updateProgress();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onScroll, { passive: true });
+    window.addEventListener('scroll', scheduleUpdate, { passive: true });
+    window.addEventListener('resize', scheduleUpdate, { passive: true });
 
     return () => {
-      window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('resize', onScroll);
-      if (rafId) window.cancelAnimationFrame(rafId);
+      if (rafId) cancelAnimationFrame(rafId);
+      window.removeEventListener('scroll', scheduleUpdate);
+      window.removeEventListener('resize', scheduleUpdate);
     };
   }, []);
 
   return (
     <div
+      className="fixed top-0 inset-x-0 h-[4px] z-50 pointer-events-none bg-[#141914]/8"
       aria-hidden="true"
-      className="fixed top-0 left-0 right-0 h-[3px] z-50 pointer-events-none bg-transparent"
     >
       <div
-        className="h-full w-full origin-left tricolor-hairline transition-transform duration-100 ease-out"
-        style={{ transform: `scaleX(${progress})` }}
+        ref={barRef}
+        className="scroll-progress-fill h-full w-full origin-left will-change-transform"
+        style={{ transform: 'scaleX(0)' }}
       />
     </div>
   );

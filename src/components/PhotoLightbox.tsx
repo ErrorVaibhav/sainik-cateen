@@ -1,9 +1,10 @@
 import { useEffect } from 'react';
 import { X, ChevronLeft, ChevronRight } from 'lucide-react';
-import { STORE_PHOTOS } from '../data/storeData';
+import type { GalleryPhoto } from '../data/storeConfig';
 import { StoreImage } from './StoreImage';
 
 interface PhotoLightboxProps {
+  photos: readonly GalleryPhoto[];
   isOpen: boolean;
   currentIndex: number;
   onClose: () => void;
@@ -11,15 +12,16 @@ interface PhotoLightboxProps {
 }
 
 export function PhotoLightbox({
+  photos,
   isOpen,
   currentIndex,
   onClose,
   onChangeIndex,
 }: PhotoLightboxProps) {
-  const total = STORE_PHOTOS.length;
+  const total = photos.length;
 
   useEffect(() => {
-    if (!isOpen) return;
+    if (!isOpen || total === 0) return;
 
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
@@ -41,13 +43,14 @@ export function PhotoLightbox({
     };
   }, [isOpen, currentIndex, total, onClose, onChangeIndex]);
 
-  if (!isOpen) return null;
+  if (!isOpen || total === 0) return null;
 
-  const activePhoto = STORE_PHOTOS[currentIndex];
+  const safeIndex = ((currentIndex % total) + total) % total;
+  const activePhoto = photos[safeIndex];
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-inverse-surface/95 backdrop-blur-md flex flex-col items-center justify-center p-4 sm:p-8"
+      className="fixed inset-0 z-50 bg-[#111510]/95 backdrop-blur-md flex flex-col items-center justify-center p-4 sm:p-8"
       role="dialog"
       aria-modal="true"
       aria-label="Store photo viewer"
@@ -58,12 +61,12 @@ export function PhotoLightbox({
         onClick={(e) => e.stopPropagation()}
       >
         {/* Top bar */}
-        <div className="flex items-center justify-between gap-4 text-white">
+        <div className="flex items-center justify-between gap-4 text-[#FAF8F4]">
           <div className="flex items-center gap-3 min-w-0">
             <span className="font-mono text-xs tabular-nums px-3 py-1 rounded-full bg-white/15 shrink-0">
-              {String(currentIndex + 1).padStart(2, '0')} / {String(total).padStart(2, '0')}
+              {String(safeIndex + 1).padStart(2, '0')} / {String(total).padStart(2, '0')}
             </span>
-            <p className="font-display font-semibold text-sm sm:text-base truncate">
+            <p className="font-bold text-sm sm:text-base truncate">
               {activePhoto.caption}
             </p>
           </div>
@@ -71,14 +74,14 @@ export function PhotoLightbox({
             type="button"
             onClick={onClose}
             aria-label="Close photo viewer"
-            className="w-10 h-10 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+            className="w-10 h-10 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition-colors shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D96B27]"
           >
             <X className="w-5 h-5" aria-hidden="true" />
           </button>
         </div>
 
         {/* Main Image Area */}
-        <div className="relative rounded-2xl overflow-hidden bg-black/50 border border-white/10">
+        <div className="relative rounded-2xl overflow-hidden bg-black/45 border border-white/15">
           <StoreImage
             src={activePhoto.src}
             alt={activePhoto.alt}
@@ -86,43 +89,52 @@ export function PhotoLightbox({
             className="w-full max-h-[70vh] object-contain mx-auto"
           />
 
-          <button
-            type="button"
-            onClick={() => onChangeIndex((currentIndex - 1 + total) % total)}
-            aria-label="Previous photo"
-            className="absolute left-3 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-white/90 text-on-surface flex items-center justify-center hover:bg-white hover:scale-105 active:scale-95 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-          >
-            <ChevronLeft className="w-5 h-5" aria-hidden="true" />
-          </button>
-          <button
-            type="button"
-            onClick={() => onChangeIndex((currentIndex + 1) % total)}
-            aria-label="Next photo"
-            className="absolute right-3 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-white/90 text-on-surface flex items-center justify-center hover:bg-white hover:scale-105 active:scale-95 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-          >
-            <ChevronRight className="w-5 h-5" aria-hidden="true" />
-          </button>
+          {total > 1 && (
+            <>
+              <button
+                type="button"
+                onClick={() => onChangeIndex((safeIndex - 1 + total) % total)}
+                aria-label="Previous photo"
+                className="absolute left-3 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-[#FAF8F4]/95 text-[#141914] flex items-center justify-center hover:bg-white transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D96B27]"
+              >
+                <ChevronLeft className="w-5 h-5" aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                onClick={() => onChangeIndex((safeIndex + 1) % total)}
+                aria-label="Next photo"
+                className="absolute right-3 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-[#FAF8F4]/95 text-[#141914] flex items-center justify-center hover:bg-white transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D96B27]"
+              >
+                <ChevronRight className="w-5 h-5" aria-hidden="true" />
+              </button>
+            </>
+          )}
         </div>
 
+        {/* Caption Description */}
+        <p className="text-center text-xs sm:text-sm text-[#E0DDD3] max-w-2xl mx-auto">
+          {activePhoto.description}
+        </p>
+
         {/* Thumbnail Strip */}
-        <div className="grid grid-cols-4 sm:grid-cols-7 gap-2 max-w-2xl mx-auto w-full">
-          {STORE_PHOTOS.map((photo, index) => {
-            const isActive = index === currentIndex;
+        <div className="grid grid-cols-3 gap-3 max-w-md mx-auto w-full">
+          {photos.map((photo, index) => {
+            const isActive = index === safeIndex;
             return (
               <button
                 key={photo.id}
                 type="button"
                 onClick={() => onChangeIndex(index)}
-                aria-label={`Select ${photo.thumbAlt}`}
-                className={`rounded-lg overflow-hidden transition-all ${
+                aria-label={`Select ${photo.caption}`}
+                className={`rounded-lg overflow-hidden transition-all cursor-pointer ${
                   isActive
-                    ? 'ring-2 ring-white opacity-100 scale-[1.03]'
-                    : 'opacity-50 hover:opacity-85'
+                    ? 'ring-2 ring-[#E5B54D] opacity-100'
+                    : 'opacity-55 hover:opacity-90'
                 }`}
               >
                 <StoreImage
                   src={photo.src}
-                  alt={photo.thumbAlt}
+                  alt={photo.alt}
                   className="w-full aspect-[16/9] object-cover"
                 />
               </button>
