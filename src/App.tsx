@@ -1,19 +1,41 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
+import { APIProvider } from '@vis.gl/react-google-maps';
 import { ScrollProgressBar } from './components/ScrollProgressBar';
 import { Header } from './components/Header';
 import { Hero } from './components/Hero';
 import { CategoryShowcase } from './components/CategoryShowcase';
 import { BrandsStrip } from './components/BrandsStrip';
 import { InteriorGallery } from './components/InteriorGallery';
+import {
+  FullGallery,
+  GoogleMapsPhotoBridge,
+  type GoogleMapsSyncState,
+} from './components/FullGallery';
 import { TrustStrip } from './components/TrustStrip';
 import { DirectionsFooter } from './components/DirectionsFooter';
 import { PhotoLightbox } from './components/PhotoLightbox';
-import { STORE_CONFIG } from './data/storeConfig';
+import { STORE_CONFIG, type GalleryPhoto } from './data/storeConfig';
+
+const GOOGLE_MAPS_API_KEY = (import.meta.env.VITE_GOOGLE_MAPS_API_KEY ?? '').trim();
+const MAPS_ENABLED = GOOGLE_MAPS_API_KEY.length > 0;
+
+const INITIAL_MAPS_SYNC: GoogleMapsSyncState = {
+  photos: [],
+  status: 'idle',
+  placeMapsUri: null,
+  errorMessage: null,
+  syncNow: async () => {},
+  hasLibrary: false,
+};
 
 export default function App() {
+  const [lightboxPhotos, setLightboxPhotos] = useState<readonly GalleryPhoto[]>(
+    STORE_CONFIG.interiorGallery
+  );
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [lightboxIndex, setLightboxIndex] = useState(0);
   const [quotaExceeded, setQuotaExceeded] = useState(false);
+  const [mapsSync, setMapsSync] = useState<GoogleMapsSyncState>(INITIAL_MAPS_SYNC);
 
   useEffect(() => {
     const handleQuotaExceeded = () => setQuotaExceeded(true);
@@ -21,12 +43,17 @@ export default function App() {
     return () => window.removeEventListener('gmp-quota-exceeded', handleQuotaExceeded);
   }, []);
 
-  const openLightbox = (index: number) => {
+  const handleMapsSyncChange = useCallback((next: GoogleMapsSyncState) => {
+    setMapsSync(next);
+  }, []);
+
+  const openLightbox = useCallback((photos: readonly GalleryPhoto[], index: number) => {
+    setLightboxPhotos(photos);
     setLightboxIndex(index);
     setLightboxOpen(true);
-  };
+  }, []);
 
-  return (
+  const content = (
     <div id="top" className="min-h-screen flex flex-col bg-[#FAF8F4] text-[#141914]">
       <ScrollProgressBar />
 
@@ -53,14 +80,21 @@ export default function App() {
         <Hero />
         <CategoryShowcase />
         <BrandsStrip />
-        <InteriorGallery onSelectPhoto={openLightbox} />
+        <InteriorGallery
+          onSelectPhoto={(index) => openLightbox(STORE_CONFIG.interiorGallery, index)}
+        />
+        <FullGallery
+          mapsEnabled={MAPS_ENABLED}
+          mapsSync={mapsSync}
+          onOpenLightbox={openLightbox}
+        />
         <TrustStrip />
       </main>
 
       <DirectionsFooter />
 
       <PhotoLightbox
-        photos={STORE_CONFIG.interiorGallery}
+        photos={lightboxPhotos}
         isOpen={lightboxOpen}
         currentIndex={lightboxIndex}
         onClose={() => setLightboxOpen(false)}
@@ -68,4 +102,15 @@ export default function App() {
       />
     </div>
   );
+
+  if (MAPS_ENABLED) {
+    return (
+      <APIProvider apiKey={GOOGLE_MAPS_API_KEY} language="en" region="IN">
+        <GoogleMapsPhotoBridge onStateChange={handleMapsSyncChange} />
+        {content}
+      </APIProvider>
+    );
+  }
+
+  return content;
 }

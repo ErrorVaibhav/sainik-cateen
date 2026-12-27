@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { X, ChevronLeft, ChevronRight } from 'lucide-react';
+import { X, ChevronLeft, ChevronRight, ExternalLink, Flag } from 'lucide-react';
 import type { GalleryPhoto } from '../data/storeConfig';
 import { StoreImage } from './StoreImage';
 
@@ -47,6 +47,7 @@ export function PhotoLightbox({
 
   const safeIndex = ((currentIndex % total) + total) % total;
   const activePhoto = photos[safeIndex];
+  const isGooglePhoto = activePhoto.source === 'google_maps';
 
   return (
     <div
@@ -86,7 +87,7 @@ export function PhotoLightbox({
             src={activePhoto.src}
             alt={activePhoto.alt}
             fallbackLabel={activePhoto.caption}
-            className="w-full max-h-[70vh] object-contain mx-auto"
+            className="w-full max-h-[68vh] object-contain mx-auto"
           />
 
           {total > 1 && (
@@ -111,13 +112,66 @@ export function PhotoLightbox({
           )}
         </div>
 
-        {/* Caption Description */}
-        <p className="text-center text-xs sm:text-sm text-[#E0DDD3] max-w-2xl mx-auto">
-          {activePhoto.description}
-        </p>
+        {/* Caption & Mandatory Google Maps Photo Attributions */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs sm:text-sm text-[#E0DDD3] px-1">
+          <div className="min-w-0">
+            {isGooglePhoto && activePhoto.authorAttributions && activePhoto.authorAttributions.length > 0 ? (
+              <p className="leading-relaxed">
+                Photo by{' '}
+                {activePhoto.authorAttributions.map((attr, idx) => (
+                  <span key={`${attr.displayName}-${idx}`}>
+                    {idx > 0 && ', '}
+                    {attr.uri ? (
+                      <a
+                        href={attr.uri}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-[#E5B54D] hover:underline font-semibold"
+                      >
+                        {attr.displayName}
+                      </a>
+                    ) : (
+                      <span className="font-semibold text-white">{attr.displayName}</span>
+                    )}
+                  </span>
+                ))}{' '}
+                <span className="text-[#A9AFA4]">· Google Maps</span>
+              </p>
+            ) : (
+              <p className="leading-relaxed">{activePhoto.description}</p>
+            )}
+          </div>
 
-        {/* Thumbnail Strip */}
-        <div className="grid grid-cols-3 gap-3 max-w-md mx-auto w-full">
+          {isGooglePhoto && (
+            <div className="flex items-center gap-4 shrink-0 text-xs">
+              {activePhoto.googleMapsURI && (
+                <a
+                  href={activePhoto.googleMapsURI}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 text-[#8AD1A6] hover:text-white font-semibold transition-colors"
+                >
+                  <span>View on Google Maps</span>
+                  <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
+                </a>
+              )}
+              {activePhoto.flagContentURI && (
+                <a
+                  href={activePhoto.flagContentURI}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 text-[#A9AFA4] hover:text-white transition-colors"
+                >
+                  <Flag className="w-3 h-3" aria-hidden="true" />
+                  <span>Report</span>
+                </a>
+              )}
+            </div>
+          )}
+        </div>
+
+        {/* Scrollable Thumbnail Strip (handles any number of local + Google Maps photos) */}
+        <div className="flex items-center gap-2.5 overflow-x-auto pb-1 mx-auto max-w-full px-1">
           {photos.map((photo, index) => {
             const isActive = index === safeIndex;
             return (
@@ -126,17 +180,23 @@ export function PhotoLightbox({
                 type="button"
                 onClick={() => onChangeIndex(index)}
                 aria-label={`Select ${photo.caption}`}
-                className={`rounded-lg overflow-hidden transition-all cursor-pointer ${
+                className={`relative shrink-0 w-20 sm:w-24 rounded-lg overflow-hidden transition-all cursor-pointer ${
                   isActive
                     ? 'ring-2 ring-[#E5B54D] opacity-100'
-                    : 'opacity-55 hover:opacity-90'
+                    : 'opacity-50 hover:opacity-90'
                 }`}
               >
                 <StoreImage
                   src={photo.src}
                   alt={photo.alt}
-                  className="w-full aspect-[16/9] object-cover"
+                  className="w-full aspect-[16/10] object-cover"
                 />
+                {photo.source === 'google_maps' && (
+                  <span
+                    className="absolute bottom-1 right-1 w-2 h-2 rounded-full bg-[#8AD1A6] ring-1 ring-black/60"
+                    aria-hidden="true"
+                  />
+                )}
               </button>
             );
           })}

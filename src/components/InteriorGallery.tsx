@@ -28,9 +28,17 @@ export function InteriorGallery({ onSelectPhoto }: InteriorGalleryProps) {
               A Clean, Easy-to-Browse Neighborhood Store
             </h2>
           </div>
-          <p className="text-sm sm:text-[15px] text-[#4A4F47] max-w-md md:text-right">
-            Tap any photo to view our aisles, stocked shelves, and entrance up close.
-          </p>
+          <div className="flex flex-col md:items-end gap-2 max-w-md md:text-right">
+            <p className="text-sm sm:text-[15px] text-[#4A4F47]">
+              Tap any photo to view our aisles, stocked shelves, and entrance up close.
+            </p>
+            <a
+              href="#gallery"
+              className="text-sm font-bold text-[#D96B27] hover:text-[#BE581A] underline underline-offset-4 transition-colors"
+            >
+              View all photos &amp; Google Maps gallery →
+            </a>
+          </div>
         </ScrollReveal>
 
         {/* Asymmetric 3-Photo Bento Gallery */}

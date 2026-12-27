@@ -20,13 +20,25 @@ export interface StoreCategory {
   icon: 'oil' | 'grain' | 'spice' | 'home';
 }
 
+export type PhotoCategory = 'storefront' | 'interior' | 'shelves' | 'google_maps';
+
+export interface PhotoAuthorAttribution {
+  displayName: string;
+  uri?: string | null;
+}
+
 export interface GalleryPhoto {
   id: string;
   slotLabel: string;
+  category?: PhotoCategory;
   caption: string;
   description: string;
   src: string;
   alt: string;
+  source?: 'store' | 'google_maps';
+  authorAttributions?: PhotoAuthorAttribution[];
+  googleMapsURI?: string | null;
+  flagContentURI?: string | null;
 }
 
 export interface TrustPillar {
@@ -49,6 +61,7 @@ export const STORE_CONFIG = {
   nav: [
     { label: 'What We Stock', href: '#what-we-stock' },
     { label: 'Inside the Store', href: '#inside-the-store' },
+    { label: 'Gallery', href: '#gallery' },
     { label: 'Visit Us', href: '#visit-us' },
   ],
 
@@ -94,6 +107,12 @@ export const STORE_CONFIG = {
      * is configured) or the Santaji chauk embedded iframe fallback for static hosting.
      */
     embedIframeUrl: '',
+    // Optional: set the exact Google Maps Place ID for faster, direct photo syncing
+    // Leave empty ('') to look up "Sainik Canteen Kanhan" automatically via Places API (New).
+    placeId: '',
+    // 0-based indices of synced Google Maps photos to exclude from the gallery (#4, #7, #10).
+    excludedPhotoIndices: [3, 6, 9] as readonly number[],
+
     // Static iframe fallback centered precisely on Santaji chauk, Kanhan coordinates
     fallbackIframeUrl:
       'https://maps.google.com/maps?q=21.235641,79.2402897&z=17&output=embed',
@@ -153,27 +172,110 @@ export const STORE_CONFIG = {
     {
       id: 'store-interior',
       slotLabel: 'Interior View',
+      category: 'interior',
       caption: 'Bright & Spacious Shopping Aisles',
       description: 'Well-lit, wide walkways stocked with everyday groceries and monthly rations.',
       src: `${base}assets/aistudio/7_65c00682.jpg`,
       alt: 'Wide view inside Sainik Canteen Kanhan showing clean aisles and stocked shelves',
+      source: 'store',
     },
     {
       id: 'organized-shelves',
       slotLabel: 'Shelf Display',
+      category: 'shelves',
       caption: 'Cleanly Arranged Pulses & Grains',
       description: 'Freshly packed dals, pulses, and staples sorted clearly for easy walk-in browsing.',
       src: `${base}assets/aistudio/6_35957dd6.jpg`,
-      alt: 'Organized red-trimmed shelves stocked with pulses and dry grains',
+      alt: 'Organized shelves stocked with pulses and dry grains',
+      source: 'store',
     },
     {
       id: 'entrance-counter',
       slotLabel: 'Storefront & Entry',
+      category: 'storefront',
       caption: 'Welcoming Main Entrance at Santaji chauk',
       description:
         'Easy roadside access with quick in-store billing — replace this slot anytime with a billing counter photo.',
       src: `${base}assets/aistudio/1_4662d536.jpg`,
       alt: 'Sainik Canteen Kanhan evening storefront and entrance area',
+      source: 'store',
+    },
+  ] as GalleryPhoto[],
+
+  /**
+   * Complete collection of uploaded store photos shown in the Canteen Gallery.
+   * Add or swap photos here to update the full gallery across all devices.
+   */
+  allPhotos: [
+    {
+      id: 'gallery-day-storefront',
+      slotLabel: 'Storefront',
+      category: 'storefront',
+      caption: 'Main Entrance & Storefront (Daytime)',
+      description: 'Full roadside frontage of Sainik Canteen Kanhan at Santaji chauk.',
+      src: `${base}assets/aistudio/2_165c9c7f.jpg`,
+      alt: 'Sainik Canteen Kanhan daytime storefront and signage',
+      source: 'store',
+    },
+    {
+      id: 'gallery-evening-storefront',
+      slotLabel: 'Storefront',
+      category: 'storefront',
+      caption: 'Evening Storefront & Lit Signage',
+      description: 'Brightly lit entrance open every evening until 9:00 PM.',
+      src: `${base}assets/aistudio/1_4662d536.jpg`,
+      alt: 'Sainik Canteen Kanhan evening storefront with illuminated signage',
+      source: 'store',
+    },
+    {
+      id: 'gallery-interior-wide',
+      slotLabel: 'Interior',
+      category: 'interior',
+      caption: 'Full Store Interior & Aisles',
+      description: 'Clean, organized shopping floor with clear sightlines across categories.',
+      src: `${base}assets/aistudio/7_65c00682.jpg`,
+      alt: 'Wide interior photo of Sainik Canteen Kanhan shopping aisles',
+      source: 'store',
+    },
+    {
+      id: 'gallery-dals-grains',
+      slotLabel: 'Shelves',
+      category: 'shelves',
+      caption: 'Pulses, Dals & Dry Grains',
+      description: 'Daily staples neatly sorted for quick in-store selection.',
+      src: `${base}assets/aistudio/6_35957dd6.jpg`,
+      alt: 'Shelves stocked with dals, pulses, and dry grains',
+      source: 'store',
+    },
+    {
+      id: 'gallery-oils-aisle',
+      slotLabel: 'Shelves',
+      category: 'shelves',
+      caption: 'Cooking Oils, Dry Fruits & Home Care',
+      description: 'Dedicated aisle for cooking oils, household cleaners, and pantry staples.',
+      src: `${base}assets/aistudio/3_9b927d11.jpg`,
+      alt: 'Cooking oils, cleaning items, and dry fruits aisle inside the canteen',
+      source: 'store',
+    },
+    {
+      id: 'gallery-spices-pantry',
+      slotLabel: 'Shelves',
+      category: 'shelves',
+      caption: 'Spices, Sauces & Pantry Essentials',
+      description: 'Packaged foods, condiments, masalas, and everyday kitchen needs.',
+      src: `${base}assets/aistudio/4_1079da22.jpg`,
+      alt: 'Sauces, spreads, spices, and pantry shelves at Sainik Canteen Kanhan',
+      source: 'store',
+    },
+    {
+      id: 'gallery-household-aisle',
+      slotLabel: 'Shelves',
+      category: 'shelves',
+      caption: 'Daily Household & Family Needs',
+      description: 'Soaps, detergents, baby care, snacks, and everyday utilities.',
+      src: `${base}assets/aistudio/5_2553fda3.jpg`,
+      alt: 'Household care, daily utilities, and family essentials shelves',
+      source: 'store',
     },
   ] as GalleryPhoto[],
 

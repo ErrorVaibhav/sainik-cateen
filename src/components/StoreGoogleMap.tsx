@@ -1,6 +1,5 @@
 import { useState, useCallback } from 'react';
 import {
-  APIProvider,
   Map as GoogleMap,
   AdvancedMarker,
   Pin,
@@ -204,9 +203,7 @@ export function StoreGoogleMap() {
 
   return (
     <div className="w-full h-full">
-      <APIProvider apiKey={GOOGLE_MAPS_API_KEY} language="en" region="IN">
-        <InnerMap mapTypeId={mapTypeId} onToggleMapType={handleToggleMapType} />
-      </APIProvider>
+      <InnerMap mapTypeId={mapTypeId} onToggleMapType={handleToggleMapType} />
     </div>
   );
 }
