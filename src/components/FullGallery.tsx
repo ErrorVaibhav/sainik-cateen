@@ -1,57 +1,15 @@
-import { useState, useEffect, useMemo, useRef } from 'react';
+import { useState, useMemo } from 'react';
 import { RefreshCw, ExternalLink, Maximize2, Images, MapPin } from 'lucide-react';
 import { STORE_CONFIG, type GalleryPhoto } from '../data/storeConfig';
 import { StoreImage } from './StoreImage';
 import { ScrollReveal } from './ScrollReveal';
-import { useGoogleMapsPhotos, type GooglePhotosStatus } from '../hooks/useGoogleMapsPhotos';
+import type { GoogleMapsPlaceSyncState } from '../hooks/useGoogleMapsPlace';
 
 type GalleryTab = 'all' | 'storefront' | 'inside' | 'google_maps';
 
-export interface GoogleMapsSyncState {
-  photos: GalleryPhoto[];
-  status: GooglePhotosStatus;
-  placeMapsUri: string | null;
-  errorMessage: string | null;
-  syncNow: () => Promise<void>;
-  hasLibrary: boolean;
-}
-
-interface GoogleMapsPhotoBridgeProps {
-  onStateChange: (state: GoogleMapsSyncState) => void;
-}
-
-/**
- * Rendered ONLY inside <APIProvider> so `useMapsLibrary('places')` never errors
- * on static builds without VITE_GOOGLE_MAPS_API_KEY.
- */
-export function GoogleMapsPhotoBridge({ onStateChange }: GoogleMapsPhotoBridgeProps) {
-  const sync = useGoogleMapsPhotos();
-
-  useEffect(() => {
-    onStateChange({
-      photos: sync.photos,
-      status: sync.status,
-      placeMapsUri: sync.placeMapsUri,
-      errorMessage: sync.errorMessage,
-      syncNow: sync.syncNow,
-      hasLibrary: sync.hasLibrary,
-    });
-  }, [
-    onStateChange,
-    sync.photos,
-    sync.status,
-    sync.placeMapsUri,
-    sync.errorMessage,
-    sync.syncNow,
-    sync.hasLibrary,
-  ]);
-
-  return null;
-}
-
 interface FullGalleryProps {
   mapsEnabled: boolean;
-  mapsSync: GoogleMapsSyncState;
+  mapsSync: GoogleMapsPlaceSyncState;
   onOpenLightbox: (photos: readonly GalleryPhoto[], index: number) => void;
 }
 
@@ -61,32 +19,10 @@ export function FullGallery({
   onOpenLightbox,
 }: FullGalleryProps) {
   const [activeTab, setActiveTab] = useState<GalleryTab>('all');
-  const sectionRef = useRef<HTMLElement>(null);
-  const autoSyncedRef = useRef(false);
-
-  // Lazy auto-sync once when the visitor scrolls near the gallery section
-  useEffect(() => {
-    if (!mapsEnabled || !mapsSync.hasLibrary || autoSyncedRef.current) return;
-    const el = sectionRef.current;
-    if (!el || typeof IntersectionObserver === 'undefined') return;
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((entry) => entry.isIntersecting) && !autoSyncedRef.current) {
-          autoSyncedRef.current = true;
-          void mapsSync.syncNow();
-          observer.disconnect();
-        }
-      },
-      { rootMargin: '250px 0px' }
-    );
-
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, [mapsEnabled, mapsSync.hasLibrary, mapsSync.syncNow]);
 
   const localPhotos = STORE_CONFIG.allPhotos;
-  const googlePhotos = mapsSync.photos;
+  const googlePhotos = mapsSync.data.photos;
+  const storeName = mapsSync.data.displayName ?? STORE_CONFIG.brand.name;
 
   const allCombined = useMemo(
     () => [...localPhotos, ...googlePhotos],
@@ -107,7 +43,7 @@ export function FullGallery({
     }
   }, [activeTab, localPhotos, googlePhotos, allCombined]);
 
-  const mapsLinkUrl = mapsSync.placeMapsUri ?? STORE_CONFIG.maps.directionsUrl;
+  const mapsLinkUrl = mapsSync.data.googleMapsUri ?? STORE_CONFIG.maps.directionsUrl;
 
   const tabs: { id: GalleryTab; label: string; count: number }[] = [
     { id: 'all', label: 'All Photos', count: allCombined.length },
@@ -132,7 +68,6 @@ export function FullGallery({
       mapsSync.hasLibrary &&
       mapsSync.status === 'idle'
     ) {
-      autoSyncedRef.current = true;
       void mapsSync.syncNow();
     }
   };
@@ -140,7 +75,6 @@ export function FullGallery({
   return (
     <section
       id="gallery"
-      ref={sectionRef}
       className="scroll-mt-20 py-20 sm:py-24 bg-[#F2EFE8]/60 border-t border-[#E4DFD4]"
     >
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -154,7 +88,7 @@ export function FullGallery({
               </span>
             </div>
             <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-[#141914] leading-tight">
-              Every Photo of Sainik Canteen Kanhan
+              Every Photo of {storeName}
             </h2>
             <p className="mt-3 text-sm sm:text-[16px] text-[#4A4F47] leading-relaxed">
               Browse all uploaded store photos alongside live photos synced directly from our Google Maps listing.
@@ -165,10 +99,7 @@ export function FullGallery({
             {mapsEnabled && (
               <button
                 type="button"
-                onClick={() => {
-                  autoSyncedRef.current = true;
-                  void mapsSync.syncNow();
-                }}
+                onClick={() => void mapsSync.syncNow()}
                 disabled={mapsSync.status === 'loading' || !mapsSync.hasLibrary}
                 className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-white hover:bg-[#FAF8F4] text-[#141914] border border-[#D4CEC0] text-xs sm:text-sm font-semibold transition-colors disabled:opacity-60 cursor-pointer disabled:cursor-wait"
               >
@@ -262,7 +193,7 @@ export function FullGallery({
             <p className="text-sm text-[#4A4F47] max-w-md leading-relaxed">
               {!mapsEnabled
                 ? 'All uploaded canteen photos are shown under All Photos. You can also browse every visitor photo directly on Google Maps.'
-                : 'You can retry syncing anytime or open the Sainik Canteen Kanhan listing on Google Maps to see every uploaded photo.'}
+                : 'You can retry syncing anytime or open the listing on Google Maps to see every uploaded photo.'}
             </p>
             <div className="mt-2 flex flex-wrap items-center justify-center gap-3">
               {mapsEnabled && mapsSync.status !== 'loading' && (

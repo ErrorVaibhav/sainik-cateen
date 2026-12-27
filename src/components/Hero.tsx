@@ -1,11 +1,25 @@
-import { MapPin, Phone, Navigation, Clock } from 'lucide-react';
+import { MapPin, Phone, Navigation, Clock, Star } from 'lucide-react';
 import { STORE_CONFIG } from '../data/storeConfig';
 import { StoreImage } from './StoreImage';
+import type { LivePlaceData } from '../hooks/useGoogleMapsPlace';
 
-export function Hero() {
+interface HeroProps {
+  livePlace?: LivePlaceData;
+}
+
+export function Hero({ livePlace }: HeroProps) {
+  const storeName = livePlace?.displayName ?? STORE_CONFIG.brand.name;
+  const address = livePlace?.formattedAddress ?? STORE_CONFIG.contact.address;
+  const phoneDisplay = livePlace?.phoneDisplay ?? STORE_CONFIG.contact.phoneDisplay;
+  const phoneHref = livePlace?.phoneHref ?? STORE_CONFIG.contact.phoneHref;
+  const hours = livePlace?.hoursSummary ?? STORE_CONFIG.contact.hours;
+  const directionsUrl = livePlace?.googleMapsUri ?? STORE_CONFIG.maps.directionsUrl;
+  const rating = livePlace?.rating ?? null;
+  const reviewCount = livePlace?.userRatingCount ?? null;
+
   return (
     <section
-      aria-label="Sainik Canteen Kanhan introduction"
+      aria-label={`${storeName} introduction`}
       className="relative w-full overflow-hidden bg-[#141914]"
     >
       {/* Full-bleed storefront photograph */}
@@ -13,12 +27,12 @@ export function Hero() {
         <StoreImage
           src={STORE_CONFIG.hero.image}
           alt={STORE_CONFIG.hero.imageAlt}
-          fallbackLabel={STORE_CONFIG.brand.name}
+          fallbackLabel={storeName}
           priority
           loading="eager"
           className="w-full h-full object-cover object-center"
         />
-        {/* Warm charcoal & subtle forest scrim for strong legibility with zero blue cast */}
+        {/* Warm charcoal scrim for strong legibility with zero blue cast */}
         <div
           className="absolute inset-0 bg-gradient-to-r from-[#111510]/94 via-[#151A14]/82 to-[#141914]/45"
           aria-hidden="true"
@@ -32,8 +46,8 @@ export function Hero() {
       {/* Content */}
       <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-20 sm:py-24 lg:py-28">
         <div className="max-w-2xl">
-          {/* Uploaded Emblem + Walk-in Badge */}
-          <div className="flex flex-wrap items-center gap-4 mb-7">
+          {/* Uploaded Emblem + Walk-in Badge + Live Google Maps Rating */}
+          <div className="flex flex-wrap items-center gap-3.5 mb-7">
             <div className="w-16 h-16 sm:w-[74px] sm:h-[74px] rounded-full overflow-hidden border-2 border-[#E5B54D]/85 bg-white shadow-[0_10px_28px_rgba(0,0,0,0.45)] shrink-0">
               <img
                 src={STORE_CONFIG.brand.emblemSrc}
@@ -48,6 +62,18 @@ export function Hero() {
               />
               {STORE_CONFIG.hero.badge}
             </span>
+            {rating !== null && (
+              <a
+                href="#reviews"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/12 hover:bg-white/20 border border-white/25 text-[#FAF8F4] text-xs font-semibold backdrop-blur-xs transition-colors"
+              >
+                <Star className="w-3.5 h-3.5 fill-[#E5B54D] text-[#E5B54D]" aria-hidden="true" />
+                <span className="tabular-nums">{rating.toFixed(1)}</span>
+                {reviewCount !== null && (
+                  <span className="text-[#E0DDD3] font-medium">({reviewCount})</span>
+                )}
+              </a>
+            )}
           </div>
 
           {/* Primary Headline */}
@@ -63,7 +89,7 @@ export function Hero() {
           {/* Actions */}
           <div className="mt-8 flex flex-col sm:flex-row sm:items-center gap-3.5">
             <a
-              href={STORE_CONFIG.maps.directionsUrl}
+              href={directionsUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-full bg-[#D96B27] hover:bg-[#BE581A] text-white text-sm sm:text-[15px] font-semibold transition-all hover:-translate-y-0.5 shadow-[0_10px_26px_rgba(217,107,39,0.36)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E5B54D] focus-visible:ring-offset-2 focus-visible:ring-offset-[#141914]"
@@ -73,23 +99,23 @@ export function Hero() {
             </a>
 
             <a
-              href={STORE_CONFIG.contact.phoneHref}
+              href={phoneHref}
               className="inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-full bg-white/12 hover:bg-white/20 text-[#FAF8F4] border border-white/30 backdrop-blur-xs text-sm sm:text-[15px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E5B54D] focus-visible:ring-offset-2 focus-visible:ring-offset-[#141914]"
             >
               <Phone className="w-4 h-4 shrink-0 text-[#E5B54D]" aria-hidden="true" />
-              <span>{STORE_CONFIG.hero.secondaryCtaLabel}</span>
+              <span>Call {phoneDisplay}</span>
             </a>
           </div>
 
-          {/* Quiet Store Details Line */}
+          {/* Quiet Store Details Line — synced live from Google Maps when available */}
           <div className="mt-9 pt-6 border-t border-white/18 flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-7 text-xs sm:text-[13px] text-[#E0DDD3]">
             <div className="flex items-center gap-2">
               <MapPin className="w-4 h-4 text-[#D96B27] shrink-0" aria-hidden="true" />
-              <span>{STORE_CONFIG.contact.address}</span>
+              <span>{address}</span>
             </div>
             <div className="flex items-center gap-2">
               <Clock className="w-4 h-4 text-[#8AD1A6] shrink-0" aria-hidden="true" />
-              <span>{STORE_CONFIG.contact.hours}</span>
+              <span>{hours}</span>
             </div>
           </div>
         </div>

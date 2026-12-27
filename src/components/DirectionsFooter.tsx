@@ -2,13 +2,26 @@ import { useState } from 'react';
 import { MapPin, Phone, Clock, Navigation, Copy, Check } from 'lucide-react';
 import { STORE_CONFIG } from '../data/storeConfig';
 import { StoreGoogleMap, hasGoogleMapsApiKey } from './StoreGoogleMap';
+import type { LivePlaceData } from '../hooks/useGoogleMapsPlace';
 
-export function DirectionsFooter() {
+interface DirectionsFooterProps {
+  livePlace?: LivePlaceData;
+}
+
+export function DirectionsFooter({ livePlace }: DirectionsFooterProps) {
   const [copied, setCopied] = useState(false);
+
+  const storeName = livePlace?.displayName ?? STORE_CONFIG.brand.name;
+  const address = livePlace?.formattedAddress ?? STORE_CONFIG.contact.address;
+  const phoneDisplay = livePlace?.phoneDisplay ?? STORE_CONFIG.contact.phoneDisplay;
+  const phoneHref = livePlace?.phoneHref ?? STORE_CONFIG.contact.phoneHref;
+  const hoursSummary = livePlace?.hoursSummary ?? STORE_CONFIG.contact.hours;
+  const weeklyHours = livePlace?.weekdayDescriptions ?? [];
+  const directionsUrl = livePlace?.googleMapsUri ?? STORE_CONFIG.maps.directionsUrl;
 
   const handleCopyAddress = async () => {
     try {
-      await navigator.clipboard.writeText(STORE_CONFIG.contact.address);
+      await navigator.clipboard.writeText(address);
       setCopied(true);
       window.setTimeout(() => setCopied(false), 2200);
     } catch {
@@ -38,7 +51,7 @@ export function DirectionsFooter() {
               </div>
               <div>
                 <h2 className="text-2xl sm:text-[26px] font-extrabold tracking-tight text-[#FAF8F4] leading-tight">
-                  {STORE_CONFIG.brand.name}
+                  {storeName}
                 </h2>
                 <p className="text-sm font-medium text-[#8AD1A6] mt-0.5">
                   {STORE_CONFIG.brand.marathiName}
@@ -54,7 +67,7 @@ export function DirectionsFooter() {
               <span>{STORE_CONFIG.brand.tagline}</span>
             </p>
 
-            {/* Real Store Details */}
+            {/* Real Store Details — auto-updated from Google Maps when available */}
             <dl className="mt-7 space-y-5 text-sm sm:text-[15px]">
               <div className="flex items-start gap-3.5">
                 <MapPin className="w-5 h-5 text-[#D96B27] shrink-0 mt-0.5" aria-hidden="true" />
@@ -63,7 +76,7 @@ export function DirectionsFooter() {
                     Store Address
                   </dt>
                   <dd className="mt-1 text-[#FAF8F4] leading-relaxed">
-                    {STORE_CONFIG.contact.address}
+                    {address}
                   </dd>
                   <button
                     type="button"
@@ -93,10 +106,10 @@ export function DirectionsFooter() {
                   </dt>
                   <dd className="mt-1">
                     <a
-                      href={STORE_CONFIG.contact.phoneHref}
+                      href={phoneHref}
                       className="text-base sm:text-lg font-bold text-[#FAF8F4] hover:text-[#E5B54D] transition-colors tracking-wide"
                     >
-                      {STORE_CONFIG.contact.phoneDisplay}
+                      {phoneDisplay}
                     </a>
                   </dd>
                 </div>
@@ -109,7 +122,21 @@ export function DirectionsFooter() {
                     Opening Hours
                   </dt>
                   <dd className="mt-1 text-[#FAF8F4] leading-relaxed">
-                    {STORE_CONFIG.contact.hours}
+                    <p>{hoursSummary}</p>
+                    {weeklyHours.length > 0 && (
+                      <details className="mt-1.5 group">
+                        <summary className="text-xs font-semibold text-[#C8CCC2] hover:text-[#FAF8F4] cursor-pointer select-none">
+                          View full weekly schedule
+                        </summary>
+                        <ul className="mt-2 space-y-1 text-xs text-[#D5D8D0] pl-1 border-l border-white/15">
+                          {weeklyHours.map((line) => (
+                            <li key={line} className="pl-2.5 leading-snug">
+                              {line}
+                            </li>
+                          ))}
+                        </ul>
+                      </details>
+                    )}
                   </dd>
                 </div>
               </div>
@@ -117,7 +144,7 @@ export function DirectionsFooter() {
 
             <div className="mt-8">
               <a
-                href={STORE_CONFIG.maps.directionsUrl}
+                href={directionsUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center justify-center gap-2.5 w-full sm:w-auto px-6 py-3.5 rounded-full bg-[#D96B27] hover:bg-[#BE581A] text-white text-sm sm:text-[15px] font-semibold transition-all hover:-translate-y-0.5 shadow-[0_10px_24px_rgba(217,107,39,0.3)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E5B54D] focus-visible:ring-offset-2 focus-visible:ring-offset-[#141914]"
@@ -133,7 +160,7 @@ export function DirectionsFooter() {
             <div className="h-[320px] sm:h-[380px] w-full rounded-2xl overflow-hidden border border-white/15 bg-[#1F261F] shadow-[0_18px_42px_rgba(0,0,0,0.36)]">
               {hasCustomEmbed ? (
                 <iframe
-                  title="Sainik Canteen Kanhan location on Google Maps"
+                  title={`${storeName} location on Google Maps`}
                   src={STORE_CONFIG.maps.embedIframeUrl}
                   className="w-full h-full border-0"
                   loading="lazy"
@@ -141,7 +168,7 @@ export function DirectionsFooter() {
                   allowFullScreen
                 />
               ) : hasGoogleMapsApiKey ? (
-                <StoreGoogleMap />
+                <StoreGoogleMap livePlace={livePlace} />
               ) : (
                 <iframe
                   title="Santaji chauk, Kanhan map location"
@@ -173,7 +200,7 @@ export function DirectionsFooter() {
       <div className="bg-[#0D110D]">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#A9AFA4]">
           <p>
-            © {currentYear} {STORE_CONFIG.brand.name}. All rights reserved.
+            © {currentYear} {storeName}. All rights reserved.
           </p>
           <p className="text-[#C8CCC2]">
             {STORE_CONFIG.brand.tagline}

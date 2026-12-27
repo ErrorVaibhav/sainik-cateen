@@ -62,6 +62,7 @@ export const STORE_CONFIG = {
     { label: 'What We Stock', href: '#what-we-stock' },
     { label: 'Inside the Store', href: '#inside-the-store' },
     { label: 'Gallery', href: '#gallery' },
+    { label: 'Reviews', href: '#reviews' },
     { label: 'Visit Us', href: '#visit-us' },
   ],
 
@@ -82,7 +83,7 @@ export const STORE_CONFIG = {
     plusCode: '66PR+74',
     phoneDisplay: '075888 31848',
     phoneHref: 'tel:07588831848',
-    hours: 'Open Monday – Sunday: 10:00 AM – 9:00 PM',
+    hours: 'Mon–Wed, Fri–Sun: 10:00 AM – 9:00 PM (Closed on Thursday)',
     coordinates: {
       lat: 21.235641,
       lng: 79.2402897,
@@ -112,6 +113,8 @@ export const STORE_CONFIG = {
     placeId: '',
     // 0-based indices of synced Google Maps photos to exclude from the gallery (#4, #7, #10).
     excludedPhotoIndices: [3, 6, 9] as readonly number[],
+    // 0-based indices of displayed 4–5★ reviews to hide (after newest-first sorting; #3).
+    excludedReviewIndices: [2] as readonly number[],
 
     // Static iframe fallback centered precisely on Santaji chauk, Kanhan coordinates
     fallbackIframeUrl:

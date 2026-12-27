@@ -1,4 +1,4 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import {
   Map as GoogleMap,
   AdvancedMarker,
@@ -11,6 +11,7 @@ import {
 } from '@vis.gl/react-google-maps';
 import { ArrowUpRight, Compass, Crosshair, Layers, MapPin } from 'lucide-react';
 import { STORE_CONFIG } from '../data/storeConfig';
+import type { LivePlaceData } from '../hooks/useGoogleMapsPlace';
 
 const GOOGLE_MAPS_API_KEY = (import.meta.env.VITE_GOOGLE_MAPS_API_KEY ?? '').trim();
 export const hasGoogleMapsApiKey = GOOGLE_MAPS_API_KEY.length > 0;
@@ -20,12 +21,19 @@ const DEFAULT_ZOOM = 17;
 type MapViewMode = 'roadmap' | 'hybrid';
 
 interface StoreMarkerProps {
+  livePlace?: LivePlaceData;
   onRecenter: () => void;
 }
 
-function StoreMarker({ onRecenter }: StoreMarkerProps) {
+function StoreMarker({ livePlace, onRecenter }: StoreMarkerProps) {
   const [markerRef, marker] = useAdvancedMarkerRef();
   const [infoOpen, setInfoOpen] = useState(true);
+
+  const position = livePlace?.coordinates ?? STORE_CONFIG.contact.coordinates;
+  const storeName = livePlace?.displayName ?? STORE_CONFIG.brand.name;
+  const address = livePlace?.formattedAddress ?? STORE_CONFIG.contact.address;
+  const hours = livePlace?.hoursSummary ?? STORE_CONFIG.contact.hours;
+  const mapsUrl = livePlace?.googleMapsUri ?? STORE_CONFIG.maps.directionsUrl;
 
   const handleMarkerClick = useCallback(() => {
     setInfoOpen((prev) => !prev);
@@ -35,8 +43,8 @@ function StoreMarker({ onRecenter }: StoreMarkerProps) {
     <>
       <AdvancedMarker
         ref={markerRef}
-        position={STORE_CONFIG.contact.coordinates}
-        title={STORE_CONFIG.brand.name}
+        position={position}
+        title={storeName}
         onClick={handleMarkerClick}
       >
         <Pin
@@ -54,21 +62,15 @@ function StoreMarker({ onRecenter }: StoreMarkerProps) {
           onCloseClick={() => setInfoOpen(false)}
         >
           <div className="p-1 text-[#141914] font-sans leading-snug">
-            <p className="font-bold text-sm text-[#141914]">
-              {STORE_CONFIG.brand.name}
-            </p>
+            <p className="font-bold text-sm text-[#141914]">{storeName}</p>
             <p className="text-xs font-medium text-[#D96B27] mt-0.5">
               {STORE_CONFIG.brand.marathiName}
             </p>
-            <p className="text-xs text-[#4A4F47] mt-1.5">
-              {STORE_CONFIG.contact.address}
-            </p>
-            <p className="text-[11px] font-medium text-[#1B5E3A] mt-1">
-              {STORE_CONFIG.contact.hours}
-            </p>
+            <p className="text-xs text-[#4A4F47] mt-1.5">{address}</p>
+            <p className="text-[11px] font-medium text-[#1B5E3A] mt-1">{hours}</p>
             <div className="mt-2.5 pt-2 border-t border-black/10 flex flex-wrap items-center gap-3">
               <a
-                href={STORE_CONFIG.maps.directionsUrl}
+                href={mapsUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1 text-xs font-semibold text-[#D96B27] hover:underline"
@@ -101,19 +103,31 @@ function StoreMarker({ onRecenter }: StoreMarkerProps) {
 }
 
 interface InnerMapProps {
+  livePlace?: LivePlaceData;
   mapTypeId: MapViewMode;
   onToggleMapType: () => void;
 }
 
-function InnerMap({ mapTypeId, onToggleMapType }: InnerMapProps) {
+function InnerMap({ livePlace, mapTypeId, onToggleMapType }: InnerMapProps) {
   const map = useMap();
   const status = useApiLoadingStatus();
 
+  const targetLat = livePlace?.coordinates?.lat ?? STORE_CONFIG.contact.coordinates.lat;
+  const targetLng = livePlace?.coordinates?.lng ?? STORE_CONFIG.contact.coordinates.lng;
+  const storeName = livePlace?.displayName ?? STORE_CONFIG.brand.name;
+  const mapsUrl = livePlace?.googleMapsUri ?? STORE_CONFIG.maps.directionsUrl;
+
   const handleRecenter = useCallback(() => {
     if (!map) return;
-    map.panTo(STORE_CONFIG.contact.coordinates);
+    map.panTo({ lat: targetLat, lng: targetLng });
     map.setZoom(DEFAULT_ZOOM);
-  }, [map]);
+  }, [map, targetLat, targetLng]);
+
+  // Smoothly pan to updated pin coordinates when live Google Maps sync completes
+  useEffect(() => {
+    if (!map || !livePlace?.coordinates) return;
+    map.panTo({ lat: targetLat, lng: targetLng });
+  }, [map, livePlace?.coordinates, targetLat, targetLng]);
 
   if (status === APILoadingStatus.FAILED || status === APILoadingStatus.AUTH_FAILURE) {
     return (
@@ -123,10 +137,10 @@ function InnerMap({ mapTypeId, onToggleMapType }: InnerMapProps) {
           Unable to load the interactive map right now
         </p>
         <p className="text-xs text-[#E0DDD3] max-w-md">
-          Please check your connection or open {STORE_CONFIG.brand.name} directly in Google Maps.
+          Please check your connection or open {storeName} directly in Google Maps.
         </p>
         <a
-          href={STORE_CONFIG.maps.directionsUrl}
+          href={mapsUrl}
           target="_blank"
           rel="noopener noreferrer"
           className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#D96B27] hover:bg-[#BE581A] text-white text-xs font-semibold transition-colors"
@@ -141,7 +155,7 @@ function InnerMap({ mapTypeId, onToggleMapType }: InnerMapProps) {
   return (
     <div className="relative w-full h-full">
       <GoogleMap
-        defaultCenter={STORE_CONFIG.contact.coordinates}
+        defaultCenter={{ lat: targetLat, lng: targetLng }}
         defaultZoom={DEFAULT_ZOOM}
         mapId="DEMO_MAP_ID"
         mapTypeId={mapTypeId}
@@ -153,7 +167,7 @@ function InnerMap({ mapTypeId, onToggleMapType }: InnerMapProps) {
         internalUsageAttributionIds={['gmp_mcp_codeassist_v1_aistudio']}
         className="w-full h-full"
       >
-        <StoreMarker onRecenter={handleRecenter} />
+        <StoreMarker livePlace={livePlace} onRecenter={handleRecenter} />
       </GoogleMap>
 
       {/* Map / Satellite & Recenter controls placed clear of Google attribution */}
@@ -170,7 +184,7 @@ function InnerMap({ mapTypeId, onToggleMapType }: InnerMapProps) {
         <button
           type="button"
           onClick={handleRecenter}
-          aria-label={`Recenter map on ${STORE_CONFIG.brand.name}`}
+          aria-label={`Recenter map on ${storeName}`}
           className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#141914]/90 backdrop-blur-md border border-white/20 text-white text-xs font-semibold shadow-md hover:bg-[#141914] transition-colors cursor-pointer"
         >
           <Crosshair className="w-3.5 h-3.5 text-[#8AD1A6] shrink-0" aria-hidden="true" />
@@ -181,7 +195,11 @@ function InnerMap({ mapTypeId, onToggleMapType }: InnerMapProps) {
   );
 }
 
-export function StoreGoogleMap() {
+interface StoreGoogleMapProps {
+  livePlace?: LivePlaceData;
+}
+
+export function StoreGoogleMap({ livePlace }: StoreGoogleMapProps) {
   const [mapTypeId, setMapTypeId] = useState<MapViewMode>('roadmap');
 
   const handleToggleMapType = useCallback(() => {
@@ -203,7 +221,11 @@ export function StoreGoogleMap() {
 
   return (
     <div className="w-full h-full">
-      <InnerMap mapTypeId={mapTypeId} onToggleMapType={handleToggleMapType} />
+      <InnerMap
+        livePlace={livePlace}
+        mapTypeId={mapTypeId}
+        onToggleMapType={handleToggleMapType}
+      />
     </div>
   );
 }

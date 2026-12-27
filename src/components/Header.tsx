@@ -2,7 +2,15 @@ import { useState, useEffect } from 'react';
 import { Menu, X, Navigation } from 'lucide-react';
 import { STORE_CONFIG } from '../data/storeConfig';
 
-export function Header() {
+interface HeaderProps {
+  storeName?: string;
+  directionsUrl?: string;
+}
+
+export function Header({
+  storeName = STORE_CONFIG.brand.name,
+  directionsUrl = STORE_CONFIG.maps.directionsUrl,
+}: HeaderProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
 
@@ -50,7 +58,7 @@ export function Header() {
             </div>
             <div className="min-w-0">
               <span className="block text-[15px] sm:text-base font-extrabold tracking-tight text-[#141914] leading-tight truncate">
-                {STORE_CONFIG.brand.name}
+                {storeName}
               </span>
               <span className="block text-[11px] font-semibold text-[#1B5E3A] leading-tight truncate mt-0.5">
                 {STORE_CONFIG.brand.marathiName}
@@ -77,7 +85,7 @@ export function Header() {
           {/* Desktop Primary CTA & Mobile Toggle */}
           <div className="flex items-center gap-3 shrink-0">
             <a
-              href={STORE_CONFIG.maps.directionsUrl}
+              href={directionsUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="hidden sm:inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#D96B27] hover:bg-[#BE581A] text-white text-sm font-semibold transition-colors shadow-[0_6px_16px_rgba(217,107,39,0.28)] whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#141914] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FAF8F4]"
@@ -125,7 +133,7 @@ export function Header() {
 
           <div className="mt-3 pt-3 border-t border-[#E4DFD4] flex flex-col gap-2.5">
             <a
-              href={STORE_CONFIG.maps.directionsUrl}
+              href={directionsUrl}
               target="_blank"
               rel="noopener noreferrer"
               onClick={() => setMenuOpen(false)}

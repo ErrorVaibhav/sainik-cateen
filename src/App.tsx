@@ -6,27 +6,52 @@ import { Hero } from './components/Hero';
 import { CategoryShowcase } from './components/CategoryShowcase';
 import { BrandsStrip } from './components/BrandsStrip';
 import { InteriorGallery } from './components/InteriorGallery';
-import {
-  FullGallery,
-  GoogleMapsPhotoBridge,
-  type GoogleMapsSyncState,
-} from './components/FullGallery';
+import { FullGallery } from './components/FullGallery';
+import { ReviewsSection } from './components/ReviewsSection';
 import { TrustStrip } from './components/TrustStrip';
 import { DirectionsFooter } from './components/DirectionsFooter';
 import { PhotoLightbox } from './components/PhotoLightbox';
+import { SeoHead } from './components/SeoHead';
 import { STORE_CONFIG, type GalleryPhoto } from './data/storeConfig';
+import {
+  useGoogleMapsPlace,
+  EMPTY_LIVE_PLACE_DATA,
+  type GoogleMapsPlaceSyncState,
+} from './hooks/useGoogleMapsPlace';
 
 const GOOGLE_MAPS_API_KEY = (import.meta.env.VITE_GOOGLE_MAPS_API_KEY ?? '').trim();
 const MAPS_ENABLED = GOOGLE_MAPS_API_KEY.length > 0;
 
-const INITIAL_MAPS_SYNC: GoogleMapsSyncState = {
-  photos: [],
+const INITIAL_MAPS_SYNC: GoogleMapsPlaceSyncState = {
+  data: EMPTY_LIVE_PLACE_DATA,
   status: 'idle',
-  placeMapsUri: null,
   errorMessage: null,
-  syncNow: async () => {},
   hasLibrary: false,
+  lastSyncedAt: null,
+  syncNow: async () => {},
 };
+
+function GoogleMapsPlaceBridge({
+  onStateChange,
+}: {
+  onStateChange: (state: GoogleMapsPlaceSyncState) => void;
+}) {
+  const sync = useGoogleMapsPlace();
+
+  useEffect(() => {
+    onStateChange(sync);
+  }, [
+    onStateChange,
+    sync.data,
+    sync.status,
+    sync.errorMessage,
+    sync.hasLibrary,
+    sync.lastSyncedAt,
+    sync.syncNow,
+  ]);
+
+  return null;
+}
 
 export default function App() {
   const [lightboxPhotos, setLightboxPhotos] = useState<readonly GalleryPhoto[]>(
@@ -35,7 +60,7 @@ export default function App() {
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [lightboxIndex, setLightboxIndex] = useState(0);
   const [quotaExceeded, setQuotaExceeded] = useState(false);
-  const [mapsSync, setMapsSync] = useState<GoogleMapsSyncState>(INITIAL_MAPS_SYNC);
+  const [mapsSync, setMapsSync] = useState<GoogleMapsPlaceSyncState>(INITIAL_MAPS_SYNC);
 
   useEffect(() => {
     const handleQuotaExceeded = () => setQuotaExceeded(true);
@@ -43,7 +68,7 @@ export default function App() {
     return () => window.removeEventListener('gmp-quota-exceeded', handleQuotaExceeded);
   }, []);
 
-  const handleMapsSyncChange = useCallback((next: GoogleMapsSyncState) => {
+  const handleMapsSyncChange = useCallback((next: GoogleMapsPlaceSyncState) => {
     setMapsSync(next);
   }, []);
 
@@ -53,8 +78,11 @@ export default function App() {
     setLightboxOpen(true);
   }, []);
 
+  const livePlace = mapsSync.data;
+
   const content = (
     <div id="top" className="min-h-screen flex flex-col bg-[#FAF8F4] text-[#141914]">
+      <SeoHead livePlace={livePlace} />
       <ScrollProgressBar />
 
       {quotaExceeded && (
@@ -74,10 +102,13 @@ export default function App() {
         </div>
       )}
 
-      <Header />
+      <Header
+        storeName={livePlace.displayName ?? STORE_CONFIG.brand.name}
+        directionsUrl={livePlace.googleMapsUri ?? STORE_CONFIG.maps.directionsUrl}
+      />
 
       <main className="flex-1">
-        <Hero />
+        <Hero livePlace={livePlace} />
         <CategoryShowcase />
         <BrandsStrip />
         <InteriorGallery
@@ -88,10 +119,11 @@ export default function App() {
           mapsSync={mapsSync}
           onOpenLightbox={openLightbox}
         />
+        <ReviewsSection mapsEnabled={MAPS_ENABLED} mapsSync={mapsSync} />
         <TrustStrip />
       </main>
 
-      <DirectionsFooter />
+      <DirectionsFooter livePlace={livePlace} />
 
       <PhotoLightbox
         photos={lightboxPhotos}
@@ -106,7 +138,7 @@ export default function App() {
   if (MAPS_ENABLED) {
     return (
       <APIProvider apiKey={GOOGLE_MAPS_API_KEY} language="en" region="IN">
-        <GoogleMapsPhotoBridge onStateChange={handleMapsSyncChange} />
+        <GoogleMapsPlaceBridge onStateChange={handleMapsSyncChange} />
         {content}
       </APIProvider>
     );
